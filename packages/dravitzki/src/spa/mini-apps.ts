@@ -17,6 +17,7 @@ import animationDemo3 from "../animation-demo-3/anim-demo-3";
 import animationDemo2 from "../animation-demo-2/anim-demo-2";
 import animationDemo4 from "../animation-demo-4/anim-demo-4";
 import transformHeirachyDemo from "../transform-heirachy-demo/transform-heirachy-demo";
+import noise1 from "../noise-1/noise-1";
 
 export type MiniApp = (parent?: HTMLElement) => Engine<any, any>;
 
@@ -171,6 +172,15 @@ miniApps.push({
   app: transformHeirachyDemo,
   tags: ["transforms", "heirachy"],
 });
+
+
+miniApps.push({
+  name: "noise-1",
+  symbol: "░₁",
+  appId: "noise-1",
+  app: noise1,
+});
+
 
 miniApps.push({
   name: "project-template",
