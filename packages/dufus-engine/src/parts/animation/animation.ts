@@ -60,7 +60,7 @@ function tick(
 
 function animation() {
   const part: Part<{
-    update: void;
+    update: { deltaTime: number };
     "after-update": void;
     "animation:started": AnimationData;
     "animation:completed": AnimationData;

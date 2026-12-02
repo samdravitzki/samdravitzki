@@ -139,7 +139,7 @@ function renderInspectorCode(
 type InspectorEvents = {
   // External events that the inspector listens to
   setup: void;
-  update: void;
+  update: { deltaTime: number };
   "world:entity-created": { entityId: string };
   "world:entity-removed": { entityId: string };
   "entity:component-added": { entityId: string; componentName: string };
@@ -157,6 +157,7 @@ function inspector() {
   const part: Part<InspectorEvents> = ({ registerSystem, triggerBuilder }) => {
     let inspectorRoot: HTMLElement;
     let openInspectorCodeInput: HTMLElement;
+    let frameCounter: HTMLElement;
     let worldPanel: HTMLElement;
     let entityInspectorPanel: HTMLElement | null = null;
 
@@ -228,15 +229,20 @@ function inspector() {
 
       openInspectorCodeContainer.appendChild(openInspectorCodeInput);
 
+      frameCounter = document.createElement("div");
+      frameCounter.classList.add("inspector__frame-counter");
+
       const body = document.body;
 
       body.appendChild(openInspectorCodeContainer);
       body.appendChild(inspectorRoot);
+      body.appendChild(frameCounter);
       inspectorRoot.appendChild(worldPanel);
 
       return () => {
         openInspectorCodeContainer?.remove();
         inspectorRoot?.remove();
+        frameCounter?.remove();
       };
     });
 
@@ -407,6 +413,18 @@ function inspector() {
         }
       },
     );
+
+    registerSystem("frame-counter", triggerBuilder.on("update"), (world, resource, state, eventEmitter, payload) => {
+      const fps = 1000 / payload.deltaTime;
+
+      frameCounter.textContent = `${fps > 59 ? 60 : Math.round(fps)} fps`;
+
+      if (fps < 30) {
+        frameCounter.classList.add("inspector__frame-counter-low-fps");
+      } else {
+        frameCounter.classList.remove("inspector__frame-counter-low-fps");
+      }
+    })
 
     registerSystem("updateComponentPanes", triggerBuilder.on("update"), () => {
       for (const pane of componentPanes.values()) {

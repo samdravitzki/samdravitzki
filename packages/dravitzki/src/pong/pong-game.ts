@@ -65,7 +65,7 @@ function hideGameMenu(_world: World, resources: ResourcePool) {
 
 function endConditionSystem(
   _world: World,
-  {},
+  { },
   state: { score: State<Score>; "app-state": State<ApplicationState> },
 ) {
   const [playerScore, aiScore] = state.score.value;
@@ -323,7 +323,7 @@ function aiPaddleSystem(world: World, resources: ResourcePool) {
         0,
         (targetPosition.componentData.position.y -
           position.componentData.position.y) *
-          speed.componentData,
+        speed.componentData,
       ),
     );
 
@@ -568,7 +568,7 @@ function setupSceneSystem(world: World, resources: ResourcePool) {
 export default function pong(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .event<"collision", CollisionContactEvent>("collision")
     .event<"keyPressed", KeypressEvent>("keyPressed")

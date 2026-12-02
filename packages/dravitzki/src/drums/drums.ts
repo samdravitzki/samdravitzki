@@ -215,7 +215,7 @@ type DrumHitEventPayload = { element: string; time: number };
 export default function drums(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event<"keyPressed", KeypressEvent>("keyPressed")
     .event("after-update")
     .event<"hit", DrumHitEventPayload>("hit")

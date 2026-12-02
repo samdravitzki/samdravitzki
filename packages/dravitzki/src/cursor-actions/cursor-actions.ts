@@ -323,7 +323,7 @@ function cursorDrag(world: World) {
 export default function cursorActions(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .event<"click", ClickEventPayload>("click")
     .event<"collision", CollisionContactEvent>("collision")

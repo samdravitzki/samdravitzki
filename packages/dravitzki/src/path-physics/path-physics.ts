@@ -108,7 +108,7 @@ function setupPath(world: World, resources: ResourcePool) {
 export default function pathPhysicsDemo(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .event<"fixed-update", { deltaTime: number }>("fixed-update")
     .build();

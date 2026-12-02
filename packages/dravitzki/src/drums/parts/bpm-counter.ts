@@ -22,7 +22,7 @@ export const genreTextTag = tag("genre-text");
 const bpmCounterPart: Part<
   {
     setup: void;
-    update: void;
+    update: { deltaTime: number };
   },
   {
     bpm: number;

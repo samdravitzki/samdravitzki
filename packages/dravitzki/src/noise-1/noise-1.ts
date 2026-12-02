@@ -50,17 +50,18 @@ function* batch<T>(iterable: Iterable<T>, batchSize: number) {
 export default function noise1(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
   engine.part(p5Part([500, 500], parent, "#000"));
   engine.part(inspector());
 
-  const countX = 50;
-  const countY = 50;
+  const gridSize = 100;
+  const countX = gridSize;
+  const countY = gridSize;
 
-  const gridIterator = batch(grid(countX, countY), 50);
+  const gridIterator = batch(grid(countX, countY), gridSize);
 
   engine.system(
     "render-noise",

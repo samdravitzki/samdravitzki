@@ -51,14 +51,14 @@ function movingObject(
   const collider =
     colliderType === "aabb"
       ? Collider({
-          type: "aabb",
-          width: radius,
-          height: radius,
-        })
+        type: "aabb",
+        width: radius,
+        height: radius,
+      })
       : Collider({
-          type: "circle",
-          radius: radius,
-        });
+        type: "circle",
+        radius: radius,
+      });
 
   const movingObject = createBundle([
     movingObjectTag(),
@@ -87,14 +87,14 @@ function stationaryObject(
   const collider =
     colliderType === "aabb"
       ? Collider({
-          type: "aabb",
-          width: radius,
-          height: radius,
-        })
+        type: "aabb",
+        width: radius,
+        height: radius,
+      })
       : Collider({
-          type: "circle",
-          radius: radius,
-        });
+        type: "circle",
+        radius: radius,
+      });
 
   return createBundle([
     Position({
@@ -134,7 +134,7 @@ const colliderScenarions: ColliderScenario[] = [
 export default function collisionDemo3(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event<"fixed-update", { deltaTime: number }>("fixed-update")
     .event("after-update")
     .event<"collision", CollisionContactEvent>("collision")

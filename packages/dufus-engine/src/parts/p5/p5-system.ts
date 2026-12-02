@@ -22,7 +22,7 @@ export type ClickEventPayload = {
 };
 
 export type P5Events = {
-  update: void;
+  update: { deltaTime: number };
   "after-update": void;
   "fixed-update": { deltaTime: number };
   init: void;
@@ -80,7 +80,10 @@ function createP5System(
           x: p.mouseX,
           y: p.mouseY,
         } satisfies MousePosition);
-        eventEmitter.emit({ event: "update" });
+        eventEmitter.emit({
+          event: "update",
+          payload: { deltaTime: p.deltaTime },
+        });
 
         // https://www.gafferongames.com/post/fix_your_timestep
         let frameTime = p.deltaTime;

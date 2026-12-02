@@ -74,7 +74,7 @@ function currentGearDisplay(
 
 function gearText() {
   const part: Part<
-    { setup: void; update: void },
+    { setup: void; update: { deltaTime: number } },
     { "shift-position": GateNode }
   > = ({ registerSystem, triggerBuilder }) => {
     registerSystem("setupGearText", triggerBuilder.on("setup"), setupGearText);

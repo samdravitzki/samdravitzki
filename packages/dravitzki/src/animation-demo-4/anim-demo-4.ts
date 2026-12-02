@@ -22,7 +22,7 @@ import { animate, animation } from "@dravitzki/dufus-engine/parts/animation";
 export default function animationDemo4(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
@@ -223,33 +223,33 @@ export default function animationDemo4(parent?: HTMLElement) {
                   vertices:
                     Math.abs(dir.x) === 1
                       ? [
-                          Vector.create(0, -stretchHeight),
-                          Vector.create(0, -stretchHeight),
-                          Vector.create(0, stretchHeight),
-                          Vector.create(0, stretchHeight),
-                        ]
+                        Vector.create(0, -stretchHeight),
+                        Vector.create(0, -stretchHeight),
+                        Vector.create(0, stretchHeight),
+                        Vector.create(0, stretchHeight),
+                      ]
                       : [
-                          Vector.create(-stretchHeight, 0),
-                          Vector.create(-stretchHeight, 0),
-                          Vector.create(stretchHeight, 0),
-                          Vector.create(stretchHeight, 0),
-                        ],
+                        Vector.create(-stretchHeight, 0),
+                        Vector.create(-stretchHeight, 0),
+                        Vector.create(stretchHeight, 0),
+                        Vector.create(stretchHeight, 0),
+                      ],
                 },
                 to: {
                   vertices:
                     Math.abs(dir.x) === 1
                       ? [
-                          Vector.create(0, -stretchHeight),
-                          Vector.create(radius * dir.x, -stretchHeight),
-                          Vector.create(radius * dir.x, stretchHeight),
-                          Vector.create(0, stretchHeight),
-                        ]
+                        Vector.create(0, -stretchHeight),
+                        Vector.create(radius * dir.x, -stretchHeight),
+                        Vector.create(radius * dir.x, stretchHeight),
+                        Vector.create(0, stretchHeight),
+                      ]
                       : [
-                          Vector.create(-stretchHeight, 0),
-                          Vector.create(-stretchHeight, radius * dir.y),
-                          Vector.create(stretchHeight, radius * dir.y),
-                          Vector.create(stretchHeight, 0),
-                        ],
+                        Vector.create(-stretchHeight, 0),
+                        Vector.create(-stretchHeight, radius * dir.y),
+                        Vector.create(stretchHeight, radius * dir.y),
+                        Vector.create(stretchHeight, 0),
+                      ],
                 },
                 easing: "easeInOutCubic",
               },
@@ -258,17 +258,17 @@ export default function animationDemo4(parent?: HTMLElement) {
                   vertices:
                     Math.abs(dir.x) === 1
                       ? [
-                          Vector.create(radius * dir.x, -stretchHeight),
-                          Vector.create(radius * dir.x, -stretchHeight),
-                          Vector.create(radius * dir.x, stretchHeight),
-                          Vector.create(radius * dir.x, stretchHeight),
-                        ]
+                        Vector.create(radius * dir.x, -stretchHeight),
+                        Vector.create(radius * dir.x, -stretchHeight),
+                        Vector.create(radius * dir.x, stretchHeight),
+                        Vector.create(radius * dir.x, stretchHeight),
+                      ]
                       : [
-                          Vector.create(-stretchHeight, radius * dir.y),
-                          Vector.create(-stretchHeight, radius * dir.y),
-                          Vector.create(stretchHeight, radius * dir.y),
-                          Vector.create(stretchHeight, radius * dir.y),
-                        ],
+                        Vector.create(-stretchHeight, radius * dir.y),
+                        Vector.create(-stretchHeight, radius * dir.y),
+                        Vector.create(stretchHeight, radius * dir.y),
+                        Vector.create(stretchHeight, radius * dir.y),
+                      ],
                 },
                 easing: "easeInOutCubic",
               },

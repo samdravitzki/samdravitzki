@@ -66,7 +66,7 @@ function ball(position: Vector, radius: number) {
 export default function collisionDemo2(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event<"fixed-update", { deltaTime: number }>("fixed-update")
     .event("after-update")
     .event<"collision", CollisionContactEvent>("collision")

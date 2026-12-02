@@ -38,6 +38,23 @@
   grid-template-rows: 1fr 5fr;
 }
 
+.inspector__frame-counter {
+  position: fixed;
+  right: 12px;
+  top: 12px;
+  z-index: 1000;
+  font-size: 12px;
+  color: #ffffff6c;
+
+  transition:
+    font-size 0.3s ease-in-out;
+}
+
+.inspector__frame-counter-low-fps {
+  font-size: 16px;
+  color: #fff;
+}
+
 .inspector__code {
   position: fixed;
   right: 12px;

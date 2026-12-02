@@ -103,7 +103,7 @@ export default function sdf(parent?: HTMLElement) {
     .state("sdf-renderer:debug", false)
     .state("sdf-renderer:enabled", true)
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .event<"keyPressed", KeypressEvent>("keyPressed")
     .event<"click", ClickEventPayload>("click")

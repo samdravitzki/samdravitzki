@@ -21,7 +21,7 @@ function collisions(
   } = { visualiseColliders: false, logging: false },
 ) {
   const part: Part<{
-    update: void;
+    update: { deltaTime: number };
     "fixed-update": { deltaTime: number };
     "after-update": void;
     collision: CollisionContactEvent;

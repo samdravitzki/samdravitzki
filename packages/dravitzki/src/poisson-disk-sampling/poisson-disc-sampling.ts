@@ -91,7 +91,7 @@ export default function poissonDiscSamplingDemoApp(parent?: HTMLElement) {
     .state("poisson:sample-limit", DEFAULT_SAMPLE_LIMIT)
     .event("poisson:config-change")
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
@@ -193,8 +193,8 @@ export default function poissonDiscSamplingDemoApp(parent?: HTMLElement) {
 
       type BindableState = {
         [K in keyof typeof state]: (typeof state)[K] extends State<infer U>
-          ? U
-          : never;
+        ? U
+        : never;
       };
 
       const bindableState = Object.fromEntries(

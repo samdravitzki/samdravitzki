@@ -18,7 +18,7 @@ import {
 export default function projectTemplate(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 

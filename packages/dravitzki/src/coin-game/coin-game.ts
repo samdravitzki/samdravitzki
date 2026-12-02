@@ -182,7 +182,7 @@ function setupGame(world: World, resources: ResourcePool) {
 export default function coinGame(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 

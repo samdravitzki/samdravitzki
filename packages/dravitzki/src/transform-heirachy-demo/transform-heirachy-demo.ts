@@ -15,7 +15,7 @@ import { p5Part, ShapeStyle, Square } from "@dravitzki/dufus-engine/parts/p5";
 export default function transformHeirachyDemo(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 

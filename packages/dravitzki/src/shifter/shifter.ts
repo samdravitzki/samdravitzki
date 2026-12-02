@@ -286,7 +286,7 @@ function moveShifter(
 export default function shifter(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
-    .event("update")
+    .event<"update", { deltaTime: number }>("update")
     .event<"keyPressed", KeypressEvent>("keyPressed")
     .event<"keyReleased", KeypressEvent>("keyReleased")
     .event("after-update")
