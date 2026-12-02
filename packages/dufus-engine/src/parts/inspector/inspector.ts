@@ -317,7 +317,7 @@ function inspector() {
           const component = entity.getComponent(Label);
 
           if (component) {
-            entityText.textContent = `
+            entityText.innerHTML = `
               ${component.componentData.text}
               <span class="inspector__badge">
                 ${entityId.slice(0, 6)}
