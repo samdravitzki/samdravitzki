@@ -36,7 +36,7 @@ function* loop<T>(iterable: Iterable<T>) {
 const DEFAULT_PERLIN_FREQUENCY = 0.1;
 const DEFAULT_PERLIN_AMPLITUDE = 1;
 
-export default function noise2(parent?: HTMLElement) {
+export default function noise2(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
@@ -45,7 +45,7 @@ export default function noise2(parent?: HTMLElement) {
     .state("perlin:amplitude", DEFAULT_PERLIN_AMPLITUDE)
     .build();
 
-  engine.part(p5Part([500, 500], parent, "#000", false, false));
+  engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
   engine.part(inspector());
 
 

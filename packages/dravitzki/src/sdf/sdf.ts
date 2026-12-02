@@ -98,7 +98,7 @@ const CursorGrabbed = component<CursorGrabbedData>({ name: "cursor:grabbed" });
 
 const CursorHover = tag("cursor:hover");
 
-export default function sdf(parent?: HTMLElement) {
+export default function sdf(parent: HTMLElement) {
   const engine = dufus()
     .state("sdf-renderer:debug", false)
     .state("sdf-renderer:enabled", true)
@@ -112,7 +112,7 @@ export default function sdf(parent?: HTMLElement) {
     .event<"collision", CollisionContactEvent>("collision")
     .build();
 
-  engine.part(p5Part([500, 500], parent, [0, 0, 14], true));
+  engine.part(p5Part(parent, { size: [500, 500], background: [0, 0, 14], hideCursor: true }));
   engine.part(collisions());
   engine.part(sdfRendererPart());
   engine.part(inspector());

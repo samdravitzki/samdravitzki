@@ -179,14 +179,14 @@ function setupGame(world: World, resources: ResourcePool) {
   }
 }
 
-export default function coinGame(parent?: HTMLElement) {
+export default function coinGame(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
-  engine.part(p5Part([500, 750], parent, "#2625274d"));
+  engine.part(p5Part(parent, { size: [500, 750], background: "#2625274d" }));
   engine.part(inspector());
 
   engine.system("template-info", engine.trigger.on("setup"), setupGame);

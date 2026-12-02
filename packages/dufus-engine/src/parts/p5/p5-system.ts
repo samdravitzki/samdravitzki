@@ -41,13 +41,32 @@ function toP5Color(p: p5, color: string | number[]) {
   return p.color(color);
 }
 
+export type CreateP5SystemOptions = {
+  size?: [number, number];
+  background?: [number, number, number] | string;
+  hideCursor?: boolean;
+  clearFrame?: boolean;
+}
+
+const createp5SystemOptionDefaults: Required<CreateP5SystemOptions> = {
+  size: [500, 500],
+  background: [240, 90, 60],
+  hideCursor: false,
+  clearFrame: true,
+}
+
 function createP5System(
-  size: [number, number],
-  parent?: HTMLElement,
-  background: [number, number, number] | string = [240, 90, 60],
-  hideCursor: boolean = false,
-  clearFrame: boolean = true, // whether the frame should be cleared each time the frame is renderered
+  parent: HTMLElement,
+  options: CreateP5SystemOptions = {},
 ) {
+
+  const {
+    size,
+    background,
+    hideCursor,
+    clearFrame,
+  } = { ...createp5SystemOptionDefaults, ...options };
+
   return function p5System(
     world: World,
     resources: ResourcePool,

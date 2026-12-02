@@ -22,14 +22,14 @@ import { grid } from "../lib/grid/grid";
 
 
 
-export default function noise1(parent?: HTMLElement) {
+export default function noise1(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
-  engine.part(p5Part([500, 500], parent, "#000", false, false));
+  engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
   engine.part(inspector());
 
   const SingleFrameLifeTime = tag('single-frame-lifetime');

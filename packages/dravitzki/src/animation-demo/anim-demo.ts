@@ -32,14 +32,14 @@ const palette = {
   900: "#FAC4B8",
 };
 
-export default function animationDemo(parent?: HTMLElement) {
+export default function animationDemo(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
-  engine.part(p5Part([700, 400], parent, palette[200]));
+  engine.part(p5Part(parent, { size: [700, 400], background: palette[200] }));
   engine.part(animation());
   engine.part(inspector());
 

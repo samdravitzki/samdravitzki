@@ -15,14 +15,14 @@ import {
   Typography,
 } from "@dravitzki/dufus-engine/parts/p5";
 
-export default function {{ camelCase name }}(parent?: HTMLElement) {
+export default function {{ camelCase name }}(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
-  engine.part(p5Part([500, 500], parent, "{{ bgColor }}"));
+  engine.part(p5Part(parent, { background: "{{ bgColor }}" }));
   engine.part(inspector());
 
   engine.system(

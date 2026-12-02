@@ -565,7 +565,7 @@ function setupSceneSystem(world: World, resources: ResourcePool) {
   world.addBundle(aiScoreBundle);
 }
 
-export default function pong(parent?: HTMLElement) {
+export default function pong(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
@@ -577,7 +577,7 @@ export default function pong(parent?: HTMLElement) {
     .state<"app-state", ApplicationState>("app-state", "main-menu")
     .build();
 
-  engine.part(p5Part([500, 500], parent));
+  engine.part(p5Part(parent, { size: [500, 500] }));
   engine.part(collisions());
   engine.part(inspector());
 

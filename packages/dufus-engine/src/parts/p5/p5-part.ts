@@ -1,19 +1,18 @@
 import { Part } from "../../core/Part/Part";
 import primitiveRendererSystem from "./primitive-renderer/primitive-renderer";
-import createP5System, { P5Events } from "./p5-system";
+import createP5System, { CreateP5SystemOptions, P5Events } from "./p5-system";
+
+type P5PartOptions = CreateP5SystemOptions
 
 function p5Part(
-  size: [number, number],
-  parent?: HTMLElement,
-  background: [number, number, number] | string = [240, 90, 60],
-  hideCursor: boolean = false,
-  clearFrame: boolean = true,
+  parent: HTMLElement,
+  options: P5PartOptions = {},
 ) {
   const part: Part<P5Events> = ({ registerSystem, triggerBuilder }) => {
     registerSystem(
       "p5",
       triggerBuilder.on("init"),
-      createP5System(size, parent, background, hideCursor, clearFrame),
+      createP5System(parent, options),
     );
     registerSystem(
       "primitive-renderer",

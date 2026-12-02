@@ -12,14 +12,14 @@ import { animation, animate } from "@dravitzki/dufus-engine/parts/animation";
 import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
 import { p5Part, ShapeStyle, Square } from "@dravitzki/dufus-engine/parts/p5";
 
-export default function transformHeirachyDemo(parent?: HTMLElement) {
+export default function transformHeirachyDemo(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
-  engine.part(p5Part([500, 500], parent, [0, 0, 14]));
+  engine.part(p5Part(parent, { size: [500, 500], background: [0, 0, 14] }));
   engine.part(inspector());
   engine.part(animation());
 

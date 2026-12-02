@@ -62,7 +62,7 @@ function ball(position: Vector, radius: number) {
  * The ball looks to loose energy on each bounce and eventually looses all of its bounce height. The ball
  * should be bouncing infinitely in this demo
  */
-export default function collisionDemo(parent?: HTMLElement) {
+export default function collisionDemo(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
@@ -71,7 +71,7 @@ export default function collisionDemo(parent?: HTMLElement) {
     .event<"collision", CollisionContactEvent>("collision")
     .build();
 
-  engine.part(p5Part([500, 500], parent, pallete.background));
+  engine.part(p5Part(parent, { size: [500, 500], background: pallete.background }));
   engine.part(inspector());
 
   engine.part(

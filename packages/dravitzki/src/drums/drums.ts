@@ -212,7 +212,7 @@ function textFadeSystem(world: World, resources: ResourcePool) {
 
 type DrumHitEventPayload = { element: string; time: number };
 
-export default function drums(parent?: HTMLElement) {
+export default function drums(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
@@ -227,7 +227,7 @@ export default function drums(parent?: HTMLElement) {
 
   const t = engine.trigger;
 
-  engine.part(p5Part([500, 500], parent));
+  engine.part(p5Part(parent, { size: [500, 500] }));
   engine.part(inspector());
 
   engine.system("calculate-bpm", t.on("keyPressed"), calculateBpm);

@@ -142,6 +142,6 @@ class SnakeEngine {
   }
 }
 
-export default function snake(parent?: HTMLElement) {
+export default function snake(parent: HTMLElement) {
   return new SnakeEngine() as Engine<any, any>;
 }

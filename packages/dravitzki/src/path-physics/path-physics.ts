@@ -105,7 +105,7 @@ function setupPath(world: World, resources: ResourcePool) {
   );
 }
 
-export default function pathPhysicsDemo(parent?: HTMLElement) {
+export default function pathPhysicsDemo(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
@@ -113,7 +113,7 @@ export default function pathPhysicsDemo(parent?: HTMLElement) {
     .event<"fixed-update", { deltaTime: number }>("fixed-update")
     .build();
 
-  engine.part(p5Part([500, 500], parent, [0, 0, 14]));
+  engine.part(p5Part(parent, { size: [500, 500], background: [0, 0, 14] }));
   engine.part(inspector());
 
   engine.system("path-physics-setup", engine.trigger.on("setup"), setupPath);

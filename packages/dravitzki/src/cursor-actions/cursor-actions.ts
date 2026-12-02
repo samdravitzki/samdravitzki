@@ -320,7 +320,7 @@ function cursorDrag(world: World) {
   }
 }
 
-export default function cursorActions(parent?: HTMLElement) {
+export default function cursorActions(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
@@ -330,7 +330,7 @@ export default function cursorActions(parent?: HTMLElement) {
     .build();
 
   engine.part(collisions());
-  engine.part(p5Part([500, 500], parent, [0, 0, 14], true));
+  engine.part(p5Part(parent, { size: [500, 500], background: [0, 0, 14], hideCursor: true }));
   engine.part(inspector());
 
   engine.system(

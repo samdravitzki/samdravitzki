@@ -20,7 +20,7 @@ import transformHeirachyDemo from "../transform-heirachy-demo/transform-heirachy
 import noise1 from "../noise-1/noise-1";
 import noise2 from "../noise-2/noise-2";
 
-export type MiniApp = (parent?: HTMLElement) => Engine<any, any>;
+export type MiniApp = (parent: HTMLElement) => Engine<any, any>;
 
 export type MiniAppInfo = {
   name: string;

@@ -85,7 +85,7 @@ function placePoissonDots(world: World, resources: ResourcePool) {
   }
 }
 
-export default function poissonDiscSamplingDemoApp(parent?: HTMLElement) {
+export default function poissonDiscSamplingDemoApp(parent: HTMLElement) {
   const engine = dufus()
     .state("poisson:min-distance", DEFAULT_MIN_DISTANCE)
     .state("poisson:sample-limit", DEFAULT_SAMPLE_LIMIT)
@@ -95,7 +95,7 @@ export default function poissonDiscSamplingDemoApp(parent?: HTMLElement) {
     .event("after-update")
     .build();
 
-  engine.part(p5Part([500, 500], parent, pallete.background));
+  engine.part(p5Part(parent, { size: [500, 500], background: pallete.background }));
   engine.part(inspector());
 
   engine.system(

@@ -19,14 +19,14 @@ import {
 } from "@dravitzki/dufus-engine/parts/p5";
 import { animate, animation } from "@dravitzki/dufus-engine/parts/animation";
 
-export default function animationDemo4(parent?: HTMLElement) {
+export default function animationDemo4(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
-  engine.part(p5Part([500, 500], parent, [0, 0, 14]));
+  engine.part(p5Part(parent, { size: [500, 500], background: [0, 0, 14] }));
   engine.part(inspector());
   engine.part(animation());
 

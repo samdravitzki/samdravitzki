@@ -85,11 +85,11 @@ function buildGate(world: World, resources: ResourcePool) {
     const circle =
       point.name === "pass"
         ? Circle({
-            radius: 3,
-          })
+          radius: 3,
+        })
         : Circle({
-            radius: 5,
-          });
+          radius: 5,
+        });
 
     const style = ShapeStyle({
       fill: point.name === "pass" ? [0, 0, 25] : [240, 60, 100],
@@ -283,7 +283,7 @@ function moveShifter(
  * maximum of one new engine feature. For this game/thing I want intend to
  * add animation curves to make the input as satifying as possible
  */
-export default function shifter(parent?: HTMLElement) {
+export default function shifter(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
@@ -299,7 +299,7 @@ export default function shifter(parent?: HTMLElement) {
 
   const t = engine.trigger;
 
-  engine.part(p5Part([500, 500], parent, [0, 0, 14]));
+  engine.part(p5Part(parent, { size: [500, 500], background: [0, 0, 14] }));
   engine.part(gearText());
   engine.part(animation());
   engine.part(inspector());
