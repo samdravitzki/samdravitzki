@@ -131,8 +131,8 @@ function getWorldMatrix(world: World, entityId: string) {
   const modelMatrix = getModelMatrix(world, entityId);
 
   const worldMatrix = [...getAncestors(world, entityId)].reduce((m, id) => {
-   const ancestorModelMatrix = getModelMatrix(world, id);
-   return ancestorModelMatrix.times(m);
+    const ancestorModelMatrix = getModelMatrix(world, id);
+    return ancestorModelMatrix.times(m);
   }, modelMatrix);
 
   return worldMatrix;
@@ -153,14 +153,18 @@ function primitiveRendererSystem(world: World, resources: ResourcePool) {
 
     const worldMatrix = getWorldMatrix(world, entityId);
 
+    const mat = worldMatrix.value;
+
     // p5 requires all but final row of the 2d matrix for applyMatrix. 
     // Every third item of the worldMatrix is skipped because glMatrix stores the values as a single array in a column major format.
     // prettier-ignore
     p.applyMatrix(
-      worldMatrix.value[0], worldMatrix.value[1], 
-      worldMatrix.value[3], worldMatrix.value[4], 
-      worldMatrix.value[6], worldMatrix.value[7]
+      mat[0], mat[1],
+      mat[3], mat[4],
+      mat[6], mat[7]
     );
+
+    applyPrimitiveStyle(p, style.componentData);
 
     const scale = entity.getComponent(Scale);
 

@@ -317,12 +317,12 @@ function inspector() {
           const component = entity.getComponent(Label);
 
           if (component) {
-            entityText.innerHTML = `
-            ${component.componentData.text}
-            <span class="inspector__badge">
-              ${entityId.slice(0, 6)}
-            </span>
-          `;
+            entityText.textContent = `
+              ${component.componentData.text}
+              <span class="inspector__badge">
+                ${entityId.slice(0, 6)}
+              </span>
+            `;
             return;
           }
         }

@@ -180,7 +180,7 @@ miniApps.push({
   symbol: "░₁",
   appId: "noise-1",
   app: noise1,
-  tags: ["noise"]
+  tags: ["noise", "white-noise"]
 });
 
 miniApps.push({
@@ -188,7 +188,7 @@ miniApps.push({
   symbol: "░₂",
   appId: "noise-2",
   app: noise2,
-  tags: ["noise"]
+  tags: ["noise", "perlin-noise"]
 });
 
 
