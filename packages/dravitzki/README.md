@@ -6,7 +6,12 @@
 ### Generating a new dravitzki.com project
 
 To generate a new skeleton for a dravitzki.com project run...
-```npm run plop project```
+
+```pnpm run generate project```
+
+or from root
+
+```pnpm --filter dravitzki run generate project```
 
 You will be prompted with the required parameters
 
