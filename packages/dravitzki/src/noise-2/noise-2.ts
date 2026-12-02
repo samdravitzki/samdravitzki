@@ -66,7 +66,7 @@ export default function noise2(parent: HTMLElement) {
   const countX = gridSize;
   const countY = gridSize;
 
-  const gridIterator = loop(batch(grid(countX, countY), 100));
+  const gridIterator = loop(batch(grid(countX, countY, "diagonal"), 100));
 
   engine.system(
     "render-noise",
