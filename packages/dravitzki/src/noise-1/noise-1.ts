@@ -57,7 +57,7 @@ export default function noise1(parent?: HTMLElement) {
   engine.part(p5Part([500, 500], parent, "#000"));
   engine.part(inspector());
 
-  const gridSize = 100;
+  const gridSize = 50;
   const countX = gridSize;
   const countY = gridSize;
 
@@ -93,7 +93,7 @@ export default function noise1(parent?: HTMLElement) {
             text: "sample"
           }),
           ShapeStyle({
-            fill: [Math.random() * 360, Math.random() * 50 + 50, Math.random() * 50]
+            fill: [Math.random() * 36 + 100, Math.random() * 50 + 50, Math.random() * 50 + 10]
           })
         )
       }
