@@ -34,11 +34,19 @@ export type P5Events = {
   click: ClickEventPayload;
 };
 
+function toP5Color(p: p5, color: string | number[]) {
+  if (typeof color === "string") {
+    return p.color(color);
+  }
+  return p.color(color);
+}
+
 function createP5System(
   size: [number, number],
   parent?: HTMLElement,
   background: [number, number, number] | string = [240, 90, 60],
   hideCursor: boolean = false,
+  clearFrame: boolean = true, // whether the frame should be cleared each time the frame is renderered
 ) {
   return function p5System(
     world: World,
@@ -63,6 +71,7 @@ function createP5System(
         if (hideCursor) {
           p.noCursor();
         }
+        p.background(toP5Color(p, background));
         resources.set("canvas-bounds", canvasBounds);
         eventEmitter.emit({ event: "setup" });
       };
@@ -70,11 +79,9 @@ function createP5System(
       const fixedDeltaTime = (1 / 100) * 1000; // Run fixed update at 100Hz, convert to milliseconds
 
       p.draw = () => {
-        p.background(
-          Array.isArray(background)
-            ? p.color(...background)
-            : p.color(background),
-        );
+        if (clearFrame) {
+          p.background(toP5Color(p, background));
+        }
         resources.set("p5", p);
         resources.set("mouse-position", {
           x: p.mouseX,

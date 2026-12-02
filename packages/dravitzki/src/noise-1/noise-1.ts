@@ -7,6 +7,7 @@ import {
   Position,
   Label,
   Vector,
+  tag,
 } from "@dravitzki/dufus-engine";
 import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
 import {
@@ -28,10 +29,23 @@ export default function noise1(parent?: HTMLElement) {
     .event("after-update")
     .build();
 
-  engine.part(p5Part([500, 500], parent, "#000"));
+  engine.part(p5Part([500, 500], parent, "#000", false, false));
   engine.part(inspector());
 
-  const gridSize = 50;
+  const SingleFrameLifeTime = tag('single-frame-lifetime');
+  engine.system(
+    'clear-expired-entities',
+    engine.trigger.on("update"),
+    (world) => {
+
+      for (const [entityId] of world.query(['entity-id', SingleFrameLifeTime])) {
+        world.removeEntity(entityId);
+      }
+    },
+  );
+
+
+  const gridSize = 100;
   const countX = gridSize;
   const countY = gridSize;
 
@@ -50,7 +64,7 @@ export default function noise1(parent?: HTMLElement) {
       if (!nextItems) return;
 
       for (const [x, y] of nextItems) {
-        const noise = Math.random();
+        const noiseSample = Math.random();
 
         world.spit(
           Position({
@@ -67,8 +81,9 @@ export default function noise1(parent?: HTMLElement) {
             text: "sample"
           }),
           ShapeStyle({
-            fill: [noise * 36 + 100, noise * 50 + 50, noise * 50 + 10]
-          })
+            fill: [noiseSample * 36 + 100, noiseSample * 50 + 50, noiseSample * 50 + 10]
+          }),
+          SingleFrameLifeTime()
         )
       }
 

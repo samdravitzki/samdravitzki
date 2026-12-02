@@ -7,12 +7,13 @@ function p5Part(
   parent?: HTMLElement,
   background: [number, number, number] | string = [240, 90, 60],
   hideCursor: boolean = false,
+  clearFrame: boolean = true,
 ) {
   const part: Part<P5Events> = ({ registerSystem, triggerBuilder }) => {
     registerSystem(
       "p5",
       triggerBuilder.on("init"),
-      createP5System(size, parent, background, hideCursor),
+      createP5System(size, parent, background, hideCursor, clearFrame),
     );
     registerSystem(
       "primitive-renderer",
