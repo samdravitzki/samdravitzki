@@ -15,20 +15,20 @@ const homePage: Page = (container: HTMLElement, { navigate }) => {
         style="display: flex; gap: 4px; flex-wrap: wrap; justify-content: center;"
       >
         ${miniApps
-          .filter((appInfo) => appInfo.type === "experience")
-          .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
-          .join("")}
+      .filter((appInfo) => appInfo.type === "experience")
+      .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
+      .join("")}
       </div>
       <h4>The Lab</h4>
       <div
-        style="display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;"
+        style="display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;max-width: 720px;"
       >
         ${miniApps
-          .filter(
-            (appInfo) => appInfo.type === "experiment/test" || !appInfo.type,
-          )
-          .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
-          .join("")}
+      .filter(
+        (appInfo) => appInfo.type === "experiment/test" || !appInfo.type,
+      )
+      .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
+      .join("")}
       </div>
 `;
 
