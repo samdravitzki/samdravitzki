@@ -5,6 +5,7 @@ import {
   Position,
   Label,
   Vector,
+  State,
 } from "@dravitzki/dufus-engine";
 import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
 import {
@@ -14,13 +15,33 @@ import {
 } from "@dravitzki/dufus-engine/parts/p5";
 import { batch } from "../lib/batch/batch";
 import { grid } from "../lib/grid/grid";
+import { Pane } from "tweakpane";
 
+
+
+function* loop<T>(iterable: Iterable<T>) {
+  const cache = [];
+
+  for (const item of iterable) {
+    cache.push(item);
+    yield item;
+  }
+
+  while (true) {
+    yield* cache;
+  }
+}
+
+const DEFAULT_PERLIN_FREQUENCY = 0.1;
+const DEFAULT_PERLIN_AMPLITUDE = 1;
 
 export default function noise2(parent?: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
+    .state("perlin:frequency", DEFAULT_PERLIN_FREQUENCY)
+    .state("perlin:amplitude", DEFAULT_PERLIN_AMPLITUDE)
     .build();
 
   engine.part(p5Part([500, 500], parent, "#000"));
@@ -30,17 +51,19 @@ export default function noise2(parent?: HTMLElement) {
   const countX = gridSize;
   const countY = gridSize;
 
-  const gridIterator = batch(grid(countX, countY), 50);
+  const gridIterator = loop(batch(grid(countX, countY), 50));
+
+
 
   engine.system(
     "render-noise",
     engine.trigger.on("update"),
-    (world, resources) => {
+    (world, resources, state) => {
       const p = resources.get<p5>("p5");
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
-      const frequency = 0.1;
-      const amplitude = 1;
+      const frequency = state["perlin:frequency"].value;
+      const amplitude = state["perlin:amplitude"].value;
       const sizeX = canvasBounds.width / countX;
       const sizeY = canvasBounds.height / countY;
 
@@ -69,7 +92,61 @@ export default function noise2(parent?: HTMLElement) {
           })
         )
       }
+    },
+  );
 
+  engine.system(
+    "setup-debug-gui",
+    engine.trigger.on("setup"),
+    (world, resources, state, emitter) => {
+      const p = resources.get<p5>("p5");
+      const canvasBounds = resources.get<Bounds>("canvas-bounds");
+
+      const debugGui = p.createDiv();
+      debugGui.position(0, canvasBounds.max.y + 24, "absolute");
+      debugGui.style("width", canvasBounds.width + "px");
+
+      const pane = new Pane({
+        container: debugGui.elt,
+        title: "Perlin Noise",
+      });
+
+      type BindableState = {
+        [K in keyof typeof state]: (typeof state)[K] extends State<infer U>
+        ? U
+        : never;
+      };
+
+      const bindableState = Object.fromEntries(
+        Object.entries(state).map(([key, state]) => [key, state.value]),
+      ) as BindableState;
+
+      const proxiedBindableState = new Proxy(bindableState, {
+        set(
+          target,
+          prop: keyof BindableState,
+          value: BindableState[typeof prop],
+        ) {
+          state[prop].setValue(value);
+          target[prop] = value;
+          return true;
+        },
+      });
+
+      pane
+        .addBinding(proxiedBindableState, "perlin:frequency", {
+          min: 0.01,
+          max: 1,
+        })
+
+      pane
+        .addBinding(proxiedBindableState, "perlin:amplitude", {
+          min: 1,
+          max: 25,
+          step: 1,
+        })
+
+      return () => pane.dispose();
     },
   );
 

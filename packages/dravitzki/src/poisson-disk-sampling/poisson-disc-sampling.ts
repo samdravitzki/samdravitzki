@@ -183,7 +183,7 @@ export default function poissonDiscSamplingDemoApp(parent?: HTMLElement) {
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
       const debugGui = p.createDiv();
-      debugGui.position(0, canvasBounds.max.y + 8, "absolute");
+      debugGui.position(0, canvasBounds.max.y + 24, "absolute");
       debugGui.style("width", canvasBounds.width + "px");
 
       const pane = new Pane({
