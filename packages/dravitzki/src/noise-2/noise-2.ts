@@ -37,7 +37,7 @@ export default function noise2(parent: HTMLElement) {
   engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
   engine.part(inspector());
   engine.part(stateTweaker({
-    title: 'abc',
+    title: 'Perlin Noise',
     bindings: [{
       key: 'perlin:frequency',
       params: {
