@@ -17,21 +17,7 @@ import {
 import { batch } from "../lib/batch/batch";
 import { grid } from "../lib/grid/grid";
 import { Pane } from "tweakpane";
-
-
-
-function* loop<T>(iterable: Iterable<T>) {
-  const cache = [];
-
-  for (const item of iterable) {
-    cache.push(item);
-    yield item;
-  }
-
-  while (true) {
-    yield* cache;
-  }
-}
+import { loop } from "../lib/loop/loop";
 
 const DEFAULT_PERLIN_FREQUENCY = 0.1;
 const DEFAULT_PERLIN_AMPLITUDE = 1;
