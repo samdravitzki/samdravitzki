@@ -6,15 +6,15 @@ function createControlInfo(controls: [string, string][]) {
   return `
     <div style="display: flex; gap: 16px;">
       ${controls
-        .map(
-          ([action, control]) => `
+      .map(
+        ([action, control]) => `
         <div style="display: flex; gap: 8px; align-items: center; font-family: monospace;">
           <div style="background-color: #313131; border-radius: 4px; padding: 4px 8px;">${action}</div>
           <div>${control}</div>
         </div>
       `,
-        )
-        .join("")}
+      )
+      .join("")}
     </div>
   `;
 }

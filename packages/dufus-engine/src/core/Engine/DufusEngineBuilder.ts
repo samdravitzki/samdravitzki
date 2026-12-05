@@ -1,5 +1,4 @@
 import DufusEngine, { DufusEngineEvents } from "./DufusEngine";
-import { Engine } from "./Engine";
 
 /**
  * Builder for creating an Engine with type safety and autocompletion for states and events.
@@ -11,7 +10,7 @@ class DufusEngineBuilder<
   EventMap extends DufusEngineEvents,
   StateMap extends Record<string, unknown> = {},
 > {
-  private constructor(private readonly stateSet: StateMap) {}
+  private constructor(private readonly stateSet: StateMap) { }
 
   /**
    * Register a state
@@ -43,7 +42,7 @@ class DufusEngineBuilder<
     >(this.stateSet);
   }
 
-  build(): Engine<
+  build(): DufusEngine<
     {
       // Required to condense intersections into a single object type making inferred types easier to read
       [K in keyof EventMap]: EventMap[K];

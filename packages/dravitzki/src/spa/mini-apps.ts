@@ -7,7 +7,6 @@ import shifter from "../shifter/shifter";
 import poissonDiscSamplingDemo from "../poisson-disk-sampling/poisson-disc-sampling";
 import drumsGame from "../drums/drums";
 import collisionDemo from "../collision-demo/collision-demo";
-import { Engine } from "@dravitzki/dufus-engine";
 import collisionDemo2 from "../collision-demo-2/collision-demo-2";
 import collisionDemo3 from "../collision-demo-3/collision-demo-3";
 import coinGame from "../coin-game/coin-game";
@@ -20,7 +19,12 @@ import transformHeirachyDemo from "../transform-heirachy-demo/transform-heirachy
 import noise1 from "../noise-1/noise-1";
 import noise2 from "../noise-2/noise-2";
 
-export type MiniApp = (parent: HTMLElement) => Engine<any, any>;
+type Engine = {
+  run: () => void;
+  stop: () => void;
+}
+
+export type MiniApp = (parent: HTMLElement) => Engine;
 
 export type MiniAppInfo = {
   name: string;

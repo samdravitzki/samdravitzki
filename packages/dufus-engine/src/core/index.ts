@@ -1,5 +1,4 @@
 import { dufus } from "./dufus-engine";
-import { Engine } from "./Engine/Engine";
 import { DufusEngineBuilder } from "./Engine/DufusEngineBuilder";
 import World from "./World/World";
 import { ResourcePool } from "./Engine/ResourcePool";
@@ -25,7 +24,6 @@ export {
   Bounds,
   Vector,
   createBundle,
-  type Engine,
   type Component,
   type ComponentSpec,
   type ComponentToken,

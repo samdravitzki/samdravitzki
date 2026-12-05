@@ -2,7 +2,7 @@ import p5 from "p5";
 import Direction from "./Direction/Direction";
 import Snake from "./Snake";
 
-import { Vector, Bounds, Engine } from "@dravitzki/dufus-engine";
+import { Vector, Bounds } from "@dravitzki/dufus-engine";
 
 function generateSnackPosition(bounds: Bounds) {
   return bounds.randomPosition(10).minus(Vector.create(10, 10));
@@ -143,5 +143,5 @@ class SnakeEngine {
 }
 
 export default function snake(parent: HTMLElement) {
-  return new SnakeEngine() as Engine<any, any>;
+  return new SnakeEngine();
 }

@@ -2,7 +2,6 @@ import State from "../State/State";
 import System, { Dispose } from "../System/System";
 import World, { WorldEvents } from "../World/World";
 import EventDipatcher from "./EventDipatcher";
-import { Engine, EngineEvents } from "./Engine";
 import { ResourcePool } from "./ResourcePool";
 import { Part } from "../Part/Part";
 import { Trigger } from "../Trigger/Trigger";
@@ -22,7 +21,7 @@ type SystemRegistration<
   trigger: Trigger<EventMap, StateMap, EventKey>;
 };
 
-export type DufusEngineEvents = EngineEvents & WorldEvents;
+export type DufusEngineEvents = { init: void } & WorldEvents;
 
 /**
  * Designed based bevy ecs app builder api https://bevy-cheatbook.github.io/programming/app-builder.html
@@ -30,7 +29,7 @@ export type DufusEngineEvents = EngineEvents & WorldEvents;
 class DufusEngine<
   EventMap extends DufusEngineEvents = DufusEngineEvents,
   StateMap extends Record<string, unknown> = {},
-> implements Engine<EventMap, StateMap> {
+> {
   private _eventDispatcher: EventDipatcher<EventMap>;
   private _store: States<StateMap>;
   /**
