@@ -30,6 +30,8 @@ export default function noise2(parent: HTMLElement) {
     .event("after-update")
     .state("perlin:frequency", DEFAULT_PERLIN_FREQUENCY)
     .state("perlin:amplitude", DEFAULT_PERLIN_AMPLITUDE)
+    .state("perlin:x-offset", 0)
+    .state("perlin:y-offset", 0)
     .build();
 
   engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
@@ -48,6 +50,11 @@ export default function noise2(parent: HTMLElement) {
         min: 1,
         max: 25,
       }
+    },
+    {
+      key: 'perlin:x-offset'
+    }, {
+      key: 'perlin:y-offset'
     }]
   }));
 
@@ -80,6 +87,8 @@ export default function noise2(parent: HTMLElement) {
 
       const frequency = state["perlin:frequency"].value;
       const amplitude = state["perlin:amplitude"].value;
+      const xOffset = state["perlin:x-offset"].value;
+      const yOffset = state["perlin:y-offset"].value;
       const sizeX = canvasBounds.width / countX;
       const sizeY = canvasBounds.height / countY;
 
@@ -87,7 +96,7 @@ export default function noise2(parent: HTMLElement) {
       if (!nextItems) return;
 
       for (const [x, y] of nextItems) {
-        const noiseSample = p.noise(x * frequency, y * frequency) * amplitude;
+        const noiseSample = p.noise(x * frequency - xOffset, y * frequency - yOffset) * amplitude;
 
         world.spit(
           Position({
