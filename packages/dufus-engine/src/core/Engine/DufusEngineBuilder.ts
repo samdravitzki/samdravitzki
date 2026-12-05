@@ -8,7 +8,7 @@ import DufusEngine, { DufusEngineEvents } from "./DufusEngine";
  */
 class DufusEngineBuilder<
   EventMap extends DufusEngineEvents,
-  StateMap extends Record<string, unknown> = {},
+  StateMap extends Record<PropertyKey, any> = {},
 > {
   private constructor(private readonly stateSet: StateMap) { }
 

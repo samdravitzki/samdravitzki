@@ -3,8 +3,8 @@ import { Trigger } from "../Trigger/Trigger";
 import { TriggerBuilder } from "../Trigger/TriggerBuilder";
 
 export type EngineContext<
-  EventMap extends Record<string, unknown> = {},
-  StateMap extends Record<string, unknown> = {},
+  EventMap extends Record<PropertyKey, any> = {},
+  StateMap extends Record<PropertyKey, any> = {},
 > = {
   triggerBuilder: TriggerBuilder<EventMap, StateMap>;
   registerSystem: <Event extends keyof EventMap>(
@@ -14,26 +14,8 @@ export type EngineContext<
   ) => void;
 };
 
-export type PartFactory<
-  EngineEventMap extends Record<string, unknown>,
-  EngineStateMap extends Record<string, unknown>,
-  Options extends Record<string, unknown>,
-  PartEventMap extends Partial<EngineEventMap>,
-  PartStateMap extends Partial<EngineStateMap>,
-> = (options: Options) => Part<PartEventMap, PartStateMap>
-
 export type Part<
-  PartEventMap extends Record<string, unknown> = {},
-  EngineStateMap extends Record<string, unknown> = {},
+  PartEventMap extends Record<PropertyKey, any> = {},
+  EngineStateMap extends Record<PropertyKey, any> = {},
 > = (context: EngineContext<PartEventMap, EngineStateMap>) => void;
 
-// export type PartInstaller<
-//   Envgine 
-//   Options extends Record<string, unknown>,
-//   PartEventMap extends Partial<EngineEventMap>,
-//   PartStateMap extends Partial<EngineStateMap>,
-//   > = 
-
-// TODO: Minimise the amount of default = {} type exists. 
-// As it makes it harder to debug the types. Only the toplevel
-// interface should have it if needed

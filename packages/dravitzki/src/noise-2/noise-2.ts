@@ -18,6 +18,7 @@ import { batch } from "../lib/batch/batch";
 import { grid } from "../lib/grid/grid";
 import { Pane } from "tweakpane";
 import { loop } from "../lib/loop/loop";
+import { stateTweaker } from "../lib/parts/state-tweaker/stateTweaker";
 
 const DEFAULT_PERLIN_FREQUENCY = 0.1;
 const DEFAULT_PERLIN_AMPLITUDE = 1;
@@ -33,6 +34,22 @@ export default function noise2(parent: HTMLElement) {
 
   engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
   engine.part(inspector());
+  engine.part(stateTweaker({
+    title: 'abc',
+    bindings: [{
+      key: 'perlin:frequency',
+      params: {
+        min: 0.01,
+        max: 1,
+      }
+    }, {
+      key: 'perlin:amplitude',
+      params: {
+        min: 1,
+        max: 25,
+      }
+    }]
+  }));
 
 
   const SingleFrameLifeTime = tag('single-frame-lifetime');
@@ -95,60 +112,7 @@ export default function noise2(parent: HTMLElement) {
     },
   );
 
-  engine.system(
-    "setup-debug-gui",
-    engine.trigger.on("setup"),
-    (world, resources, state, emitter) => {
-      const p = resources.get<p5>("p5");
-      const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
-      const debugGui = p.createDiv();
-      debugGui.position(0, canvasBounds.max.y + 24, "absolute");
-      debugGui.style("width", canvasBounds.width + "px");
-
-      const pane = new Pane({
-        container: debugGui.elt,
-        title: "Perlin Noise",
-      });
-
-      type BindableState = {
-        [K in keyof typeof state]: (typeof state)[K] extends State<infer U>
-        ? U
-        : never;
-      };
-
-      const bindableState = Object.fromEntries(
-        Object.entries(state).map(([key, state]) => [key, state.value]),
-      ) as BindableState;
-
-      const proxiedBindableState = new Proxy(bindableState, {
-        set(
-          target,
-          prop: keyof BindableState,
-          value: BindableState[typeof prop],
-        ) {
-          state[prop].setValue(value);
-          target[prop] = value;
-          return true;
-        },
-      });
-
-      pane
-        .addBinding(proxiedBindableState, "perlin:frequency", {
-          min: 0.01,
-          max: 1,
-        })
-
-      pane
-        .addBinding(proxiedBindableState, "perlin:amplitude", {
-          min: 1,
-          max: 25,
-          step: 1,
-        })
-
-      return () => pane.dispose();
-    },
-  );
 
   return engine;
 }

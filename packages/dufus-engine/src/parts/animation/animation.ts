@@ -3,7 +3,7 @@ import Animation, { AnimationData, EasingName } from "./components/Animation";
 import { easings } from "./easing";
 import { selectInterpolationFunction } from "./interpolation";
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+function isPlainRecord(value: unknown): value is Record<PropertyKey, any> {
   const proto = Object.getPrototypeOf(value);
 
   return (
@@ -12,20 +12,6 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
     !Array.isArray(value) &&
     proto === Object.prototype
   );
-}
-
-function selectKeyframe(animation: AnimationData) {
-  if (animation.keyframes.length === 1) {
-    return animation.keyframes[0];
-  }
-
-  const keyframeDuration = animation.duration / animation.keyframes.length;
-
-  const elapsed = animation.elapsedTime % animation.duration;
-
-  const keyframeIndex = Math.floor(elapsed / keyframeDuration);
-
-  return animation.keyframes[keyframeIndex];
 }
 
 function isFinished(animation: AnimationData) {

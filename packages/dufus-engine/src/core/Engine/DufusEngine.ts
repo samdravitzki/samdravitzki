@@ -7,13 +7,13 @@ import { Part } from "../Part/Part";
 import { Trigger } from "../Trigger/Trigger";
 import { createTriggerBuilder } from "../Trigger/TriggerBuilder";
 
-type States<StateMap extends Record<string, unknown> = {}> = {
+type States<StateMap extends Record<PropertyKey, any> = {}> = {
   [Key in keyof StateMap]: State<StateMap[Key]>;
 };
 
 type SystemRegistration<
-  EventMap extends Record<string, unknown>,
-  StateMap extends Record<string, unknown>,
+  EventMap extends Record<PropertyKey, any>,
+  StateMap extends Record<PropertyKey, any>,
   EventKey extends keyof EventMap,
 > = {
   name: string;
@@ -28,7 +28,7 @@ export type DufusEngineEvents = { init: void } & WorldEvents;
  */
 class DufusEngine<
   EventMap extends DufusEngineEvents = DufusEngineEvents,
-  StateMap extends Record<string, unknown> = {},
+  StateMap extends Record<PropertyKey, any> = {},
 > {
   private _eventDispatcher: EventDipatcher<EventMap>;
   private _store: States<StateMap>;
@@ -201,16 +201,16 @@ class DufusEngine<
 }
 
 type EventSystemMap<
-  EventMap extends Record<string, unknown> = {},
-  StateMap extends Record<string, unknown> = {},
+  EventMap extends Record<PropertyKey, any>,
+  StateMap extends Record<PropertyKey, any>,
 > = Record<
   keyof EventMap,
   SystemRegistration<EventMap, StateMap, keyof EventMap>[]
 >;
 
 function groupSystemsByEvent<
-  EventMap extends Record<string, unknown> = {},
-  StateMap extends Record<string, unknown> = {},
+  EventMap extends Record<PropertyKey, any>,
+  StateMap extends Record<PropertyKey, any>,
 >(
   systemRegistrations: SystemRegistration<EventMap, StateMap, keyof EventMap>[],
 ) {
@@ -236,8 +236,8 @@ function groupSystemsByEvent<
 }
 
 function logSystemRegistrations<
-  EventMap extends Record<string, unknown> = {},
-  StateMap extends Record<string, unknown> = {},
+  EventMap extends Record<PropertyKey, any>,
+  StateMap extends Record<PropertyKey, any>,
 >(
   systemRegistrations: SystemRegistration<EventMap, StateMap, keyof EventMap>[],
 ) {

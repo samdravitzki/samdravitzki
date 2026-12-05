@@ -9,8 +9,8 @@ type Dispose = () => void;
  * An ECS system, create systems to implement behaviour on the ECS world
  */
 type System<
-  EventMap extends Record<string, unknown>,
-  StateMap extends Record<string, unknown>,
+  EventMap extends Record<PropertyKey, any>,
+  StateMap extends Record<PropertyKey, any>,
   Event extends keyof EventMap,
 > = (
   world: World,

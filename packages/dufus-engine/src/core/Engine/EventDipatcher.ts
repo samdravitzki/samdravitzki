@@ -2,7 +2,7 @@ import { EventEmitter } from "./EventEmitter";
 
 type EventListener<T> = (payload: T) => void;
 
-type ListenerStore<EventMap extends Record<string, unknown>> = {
+type ListenerStore<EventMap extends Record<PropertyKey, any>> = {
   [Event in keyof EventMap]?: EventListener<EventMap[Event]>[];
 };
 
@@ -16,7 +16,7 @@ type ListenerStore<EventMap extends Record<string, unknown>> = {
  * that is defined. unknown also doesn't work as it could imply a
  * payload does exist but we don't know its type.
  */
-class EventDipatcher<EventMap extends Record<string, unknown>> {
+class EventDipatcher<EventMap extends Record<PropertyKey, any>> {
   private _store: ListenerStore<EventMap> = {};
 
   /**

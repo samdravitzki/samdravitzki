@@ -1,8 +1,8 @@
 import { Trigger } from "./Trigger";
 
 export type TriggerBuilder<
-  EventMap extends Record<string, unknown>,
-  StateMap extends Record<string, unknown>,
+  EventMap extends Record<PropertyKey, any>,
+  StateMap extends Record<PropertyKey, any>,
 > = {
   on: <EventKey extends keyof EventMap>(
     event: EventKey,
@@ -22,8 +22,8 @@ export type TriggerBuilder<
 };
 
 export function createTriggerBuilder<
-  EventMap extends Record<string, unknown>,
-  StateMap extends Record<string, unknown>,
+  EventMap extends Record<PropertyKey, any>,
+  StateMap extends Record<PropertyKey, any>,
 >(): TriggerBuilder<EventMap, StateMap> {
   return {
     on: (event) => {
