@@ -14,7 +14,7 @@
     "@tweakpane/core": "^2.0.5",
     "@types/p5": "^1.7.6",
     "@vitest/coverage-v8": "^4.1.0",
-    "jsdom": "^27.4.0",
+    "jsdom": "^31.0.1",
     "prettier": "3.10.1",
     "plop": "^4.0.5",
     "typescript": "^6.0.3",
