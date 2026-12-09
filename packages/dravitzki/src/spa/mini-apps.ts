@@ -19,6 +19,7 @@ import transformHeirachyDemo from "../transform-heirachy-demo/transform-heirachy
 import noise1 from "../noise-1/noise-1";
 import noise2 from "../noise-2/noise-2";
 import noise3 from "../noise-3/noise-3";
+import noise4 from "../noise-4/noise-4";
 
 type Engine = {
   run: () => void;
@@ -202,6 +203,14 @@ miniApps.push({
   appId: "noise-3",
   app: noise3,
   tags: ["noise", "fractal-brownian-motion"]
+});
+
+miniApps.push({
+  name: "noise-4",
+  symbol: "░₄",
+  appId: "noise-4",
+  app: noise4,
+  tags: ["noise", "voronoi-noise"]
 });
 
 
