@@ -1,5 +1,5 @@
 import { Vector, Bounds } from "@dravitzki/dufus-engine";
-import randomInt from "../../lib/randomInt/randomInt";
+import randomInt from "../randomInt/randomInt";
 
 /**
  * Generate a bunch of random positions within a given bounds
