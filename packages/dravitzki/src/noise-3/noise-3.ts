@@ -17,17 +17,50 @@ import { stateTweaker } from "../lib/parts/state-tweaker/stateTweaker";
 import { loop } from "../lib/loop/loop";
 import { batch } from "../lib/batch/batch";
 import { grid } from "../lib/grid/grid";
-import range from '../lib/range/range';
-import { Frequency } from 'tone';
+
+
+/**
+ * Two dimentional fractal brownian motion
+ * @param x 
+ * @param y 
+ */
+function fbm2D(p: p5, x: number, y: number, options: {
+  octaves?: number,  // number of layers
+  lacunarity?: number, // how much the freq changes between steps (where 2 is default as doubling the frequency will increment 1 octave)
+  gain?: number, // how much the amplitude changes between steps
+  baseFrequency?: number, // frequency of the first octave
+  baseAmplitude?: number, // amplitude of the first octave
+}) {
+  const octaves = options.octaves ?? 5;
+  const lacunarity = options.lacunarity ?? 2;
+  const gain = options.gain ?? 0.5;
+  const baseFrequency = options.baseFrequency ?? 0.01;
+  const baseAmplitude = options.baseAmplitude ?? 0.5;
+
+  let result = 0;
+  let frequency = baseFrequency;
+  let amplitude = baseAmplitude;
+
+  for (let i = 0; i < octaves; i++) {
+    result += p.noise(x * frequency, y * frequency) * amplitude;
+    frequency *= lacunarity;
+    amplitude *= gain;
+  }
+
+  return result;
+
+}
 
 export default function noise3(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
-    .state('fbm:lacunarity', 2.0)
+    .state('fbm:lacunarity', 2)
     .state('fbm:gain', 0.5)
     .state('fbm:octaves', 5)
+    .state('fbm:base-frequency', 0.01)
+    .state('fbm:base-amplitude', 0.5)
     .build();
 
   engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
@@ -45,6 +78,17 @@ export default function noise3(parent: HTMLElement) {
     }, {
       key: 'fbm:octaves', params: {
         step: 1,
+      }
+    }, {
+      key: 'fbm:base-frequency', params: {
+        min: 0,
+        max: 0.05,
+        step: 0.001
+      }
+    }, {
+      key: 'fbm:base-amplitude', params: {
+        min: 0,
+        max: 8,
       }
     }]
   }));
@@ -76,9 +120,11 @@ export default function noise3(parent: HTMLElement) {
       const p = resources.get<p5>("p5");
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
-      const octaves = state['fbm:octaves'].value; // number of layers
-      const lacunarity = state['fbm:lacunarity'].value;  // how much the freq changes between steps
-      const gain = state['fbm:gain'].value; // how much the amplitude changes between steps
+      const octaves = state['fbm:octaves'].value;
+      const lacunarity = state['fbm:lacunarity'].value;
+      const gain = state['fbm:gain'].value;
+      const baseAmp = state['fbm:base-amplitude'].value;
+      const baseFreq = state['fbm:base-frequency'].value;
       const sizeX = canvasBounds.width / countX;
       const sizeY = canvasBounds.height / countY;
 
@@ -87,24 +133,14 @@ export default function noise3(parent: HTMLElement) {
 
 
       for (const [x, y] of nextItems) {
-        // const noiseSample = range(octaves).map((index) => {
-        //   const frequency = index * lacunarity;
-        //   const amplitude = index * gain;
-        //   return [frequency, amplitude]
-        // }).reduce((acc, [freq, amp]) => {
-        //   return acc + p.noise(x * freq, y * freq) * amp;
-        // }, 0);
 
-
-        let noiseSample = 0;
-        let frequency = 0.01;
-        let amplitude = 0.5;
-
-        for (let i = 0; i < octaves; i++) {
-          noiseSample += p.noise(x * frequency, y * frequency) * amplitude;
-          frequency *= lacunarity;
-          amplitude *= gain;
-        }
+        const noiseSample = fbm2D(p, x, y, {
+          octaves,
+          lacunarity,
+          gain,
+          baseAmplitude: baseAmp,
+          baseFrequency: baseFreq
+        });
 
         world.spit(
           Position({
@@ -121,7 +157,7 @@ export default function noise3(parent: HTMLElement) {
             text: "sample"
           }),
           ShapeStyle({
-            fill: [noiseSample * 36 + 100, noiseSample * 50 + 50, noiseSample * 50 + 10]
+            fill: [noiseSample * 360, noiseSample * 50 + 50, noiseSample * 100]
           }),
           SingleFrameLifeTime()
         )
