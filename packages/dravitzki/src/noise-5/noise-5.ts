@@ -17,21 +17,22 @@ import { stateTweaker } from "../lib/parts/state-tweaker/stateTweaker";
 import { loop } from "../lib/loop/loop";
 import { batch } from "../lib/batch/batch";
 import { grid } from "../lib/grid/grid";
+import { random } from '../lib/random/random';
 
 export default function noise5(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
-    .state('tiling:tile-count', 3) // Number of tiles on an axis
+    .state('worley:tile-count', 3) // Number of tiles on an axis
     .build();
 
   engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
   engine.part(inspector());
   engine.part(stateTweaker({
-    title: 'Tiling',
+    title: 'Worley noise',
     bindings: [{
-      key: 'tiling:tile-count', params: {
+      key: 'worley:tile-count', params: {
         min: 0,
         step: 1,
       }
@@ -62,10 +63,9 @@ export default function noise5(parent: HTMLElement) {
     "render-noise",
     engine.trigger.on("update"),
     (world, resources, state) => {
-      const p = resources.get<p5>("p5");
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
-      const tileCount = state['tiling:tile-count'].value;
+      const tileCount = state['worley:tile-count'].value;
       const sizeX = canvasBounds.width / countX;
       const sizeY = canvasBounds.height / countY;
 
@@ -82,16 +82,21 @@ export default function noise5(parent: HTMLElement) {
 
         const tileX = Math.floor(u * tileCount)
         const tileY = Math.floor(v * tileCount)
+        const tile = Vector.create(tileX, tileY);
 
-        const tilePoint = Vector.create(0.9, 0.5)
-
+        function random2(p: Vector) {
+          return Vector.create(random(79 * p.x + 31 * p.y), random(97 * p.x + 17 * p.y));
+        }
 
         let minDist = 1;
 
         for (let i = -1; i <= 1; i++) {
           for (let j = -1; j <= 1; j++) {
-            const offsetTile = tileUV.plus(Vector.create(i, j));
-            const dist = tilePoint.minus(offsetTile).length();
+
+            const neighbour = Vector.create(i, j);
+            const point = random2(neighbour.plus(tile))
+
+            const dist = neighbour.plus(point).minus(tileUV).length();
 
             if (dist < minDist) {
               minDist = dist;

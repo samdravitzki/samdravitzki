@@ -216,7 +216,7 @@ miniApps.push({
 
 miniApps.push({
   name: "noise-5",
-  symbol: "░5",
+  symbol: "░₅",
   appId: "noise-5",
   app: noise5,
   tags: ["noise", "voronoi-noise"]
