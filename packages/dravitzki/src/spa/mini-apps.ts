@@ -20,6 +20,7 @@ import noise1 from "../noise-1/noise-1";
 import noise2 from "../noise-2/noise-2";
 import noise3 from "../noise-3/noise-3";
 import noise4 from "../noise-4/noise-4";
+import noise5 from "../noise-5/noise-5";
 
 type Engine = {
   run: () => void;
@@ -210,9 +211,16 @@ miniApps.push({
   symbol: "░₄",
   appId: "noise-4",
   app: noise4,
-  tags: ["noise", "voronoi-noise"]
+  tags: ["noise", "patterns"]
 });
 
+miniApps.push({
+  name: "noise-5",
+  symbol: "░5",
+  appId: "noise-5",
+  app: noise5,
+  tags: ["noise", "voronoi-noise"]
+})
 
 miniApps.push({
   name: "project-template",
