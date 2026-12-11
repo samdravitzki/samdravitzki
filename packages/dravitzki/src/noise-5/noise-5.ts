@@ -19,6 +19,53 @@ import { batch } from "../lib/batch/batch";
 import { grid } from "../lib/grid/grid";
 import { random } from '../lib/random/random';
 
+
+/**
+ * Generate a random vector
+ * 
+ * @param seed A vector. Where the same input vector will result in the same random output vector
+ * @returns random vector with x and y between 0 and 1
+ */
+function randomVector(seed: Vector = Vector.create(Date.now(), Date.now() / 2)) {
+  const hashA = 79 * seed.x + 31 * seed.y;
+  const hashB = 97 * seed.x + 17 * seed.y;
+  return Vector.create(random(hashA), random(hashB));
+}
+
+function worley(u: number, v: number, options: {
+  tileCount?: number
+}): number {
+
+  const tileCount = options.tileCount ?? 3;
+  const tileU = (u * tileCount) % 1;
+  const tileV = (v * tileCount) % 1;
+  const tileUV = Vector.create(tileU, tileV);
+
+  const tileX = Math.floor(u * tileCount)
+  const tileY = Math.floor(v * tileCount)
+  const tile = Vector.create(tileX, tileY);
+
+
+  let result = 1;
+
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+
+      const neighbour = Vector.create(i, j);
+      const point = randomVector(neighbour.plus(tile))
+
+      const dist = neighbour.plus(point).minus(tileUV).length();
+
+      if (dist < result) {
+        result = dist;
+      }
+    }
+  }
+
+  return result;
+}
+
+
 export default function noise5(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
@@ -75,34 +122,7 @@ export default function noise5(parent: HTMLElement) {
       for (const [x, y] of nextItems) {
         const u = x / countX;
         const v = y / countY;
-
-        const tileU = (u * tileCount) % 1;
-        const tileV = (v * tileCount) % 1;
-        const tileUV = Vector.create(tileU, tileV);
-
-        const tileX = Math.floor(u * tileCount)
-        const tileY = Math.floor(v * tileCount)
-        const tile = Vector.create(tileX, tileY);
-
-        function random2(p: Vector) {
-          return Vector.create(random(79 * p.x + 31 * p.y), random(97 * p.x + 17 * p.y));
-        }
-
-        let minDist = 1;
-
-        for (let i = -1; i <= 1; i++) {
-          for (let j = -1; j <= 1; j++) {
-
-            const neighbour = Vector.create(i, j);
-            const point = random2(neighbour.plus(tile))
-
-            const dist = neighbour.plus(point).minus(tileUV).length();
-
-            if (dist < minDist) {
-              minDist = dist;
-            }
-          }
-        }
+        let minDist = worley(u, v, { tileCount });
 
         world.spit(
           Position({
