@@ -18,7 +18,7 @@ import { loop } from "../lib/loop/loop";
 import { batch } from "../lib/batch/batch";
 import { grid } from "../lib/grid/grid";
 
-export default function noise3(parent: HTMLElement) {
+export default function noise4(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
