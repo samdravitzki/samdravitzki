@@ -85,7 +85,7 @@ function createP5System(
         p.createCanvas(canvasBounds.width, canvasBounds.height);
         p.colorMode(p.HSB, 360, 100, 100, 100);
         p.noStroke();
-        p.smooth();
+        p.pixelDensity(1);
         p.rectMode(p.CENTER);
         if (hideCursor) {
           p.noCursor();
