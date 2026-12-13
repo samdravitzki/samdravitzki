@@ -2,17 +2,11 @@ import p5 from "p5";
 import {
   dufus,
   Bounds,
-  Position,
-  Label,
   Vector,
-  State,
-  tag,
 } from "@dravitzki/dufus-engine";
 import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
 import {
   p5Part,
-  ShapeStyle,
-  Square,
 } from "@dravitzki/dufus-engine/parts/p5";
 import { stateTweaker } from "../lib/parts/state-tweaker/stateTweaker";
 import vert from "./shader/shader.vert?raw";
@@ -46,8 +40,6 @@ export default function noise4Gpu(parent: HTMLElement) {
       }
     }]
   }));
-
-  const baseResolution = Vector.create(100, 100);
 
   engine.system(
     'noise-renderer-setup',
@@ -129,13 +121,6 @@ export default function noise4Gpu(parent: HTMLElement) {
       )
     }
   )
-
-  const gridSize = 100;
-  const countX = gridSize;
-  const countY = gridSize;
-
-
-
 
   return engine;
 }

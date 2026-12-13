@@ -21,8 +21,9 @@ import noise2 from "../noise-2/noise-2";
 import noise3 from "../noise-3/noise-3";
 import noise4 from "../noise-4/noise-4";
 import noise5 from "../noise-5/noise-5";
-import noise2Gpu from "../noise-4-gpu/noise-4-gpu";
+import noise2Gpu from "../noise-2-gpu/noise-2-gpu";
 import noise4Gpu from "../noise-4-gpu/noise-4-gpu";
+import noise1Gpu from "../noise-1-gpu/noise-1-gpu";
 
 type Engine = {
   run: () => void;
@@ -193,12 +194,29 @@ miniApps.push({
 });
 
 miniApps.push({
+  name: "noise-1-gpu",
+  symbol: "▓ ₁",
+  appId: "noise-1-gpu",
+  app: noise1Gpu,
+  tags: ["noise", "white-noise", "gpu"]
+});
+
+
+miniApps.push({
   name: "noise-2",
   symbol: "░ ₂",
   appId: "noise-2",
   app: noise2,
   tags: ["noise", "perlin-noise"]
 });
+
+// miniApps.push({
+//   name: "noise-2-gpu",
+//   symbol: "▓ ₂",
+//   appId: "noise-2",
+//   app: noise2Gpu,
+//   tags: ["noise", "perlin-noise", "gpu"]
+// });
 
 
 miniApps.push({
