@@ -1,9 +1,6 @@
 import {
   dufus,
-  World,
-  ResourcePool,
   Bounds,
-  createBundle,
   Position,
   Label,
   Vector,
@@ -14,13 +11,9 @@ import {
   p5Part,
   ShapeStyle,
   Square,
-  Typography,
 } from "@dravitzki/dufus-engine/parts/p5";
 import { batch } from "../lib/batch/batch";
 import { grid } from "../lib/grid/grid";
-
-
-
 
 export default function noise1(parent: HTMLElement) {
   const engine = dufus()
