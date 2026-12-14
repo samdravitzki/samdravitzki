@@ -1,6 +1,9 @@
 precision highp float;
 
 uniform vec2 u_resolution;
+uniform float u_frequency;
+uniform float u_amplitude;
+uniform vec2 u_offset;
 
 float random(float x) {
     float y = fract(sin(x) * 50932.02193023);
