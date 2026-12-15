@@ -190,7 +190,7 @@ miniApps.push({
   symbol: "░ ₁",
   appId: "noise-1",
   app: noise1,
-  tags: ["noise", "white-noise"]
+  tags: ["noise", "white-noise", "book-of-shaders"]
 });
 
 miniApps.push({
@@ -198,7 +198,7 @@ miniApps.push({
   symbol: "▓ ₁",
   appId: "noise-1-gpu",
   app: noise1Gpu,
-  tags: ["noise", "white-noise", "gpu"]
+  tags: ["noise", "white-noise", "gpu", "book-of-shaders"]
 });
 
 
@@ -207,7 +207,7 @@ miniApps.push({
   symbol: "░ ₂",
   appId: "noise-2",
   app: noise2,
-  tags: ["noise", "perlin-noise"]
+  tags: ["noise", "perlin-noise", "book-of-shaders"]
 });
 
 miniApps.push({
@@ -215,7 +215,7 @@ miniApps.push({
   symbol: "▓ ₂",
   appId: "noise-2-gpu",
   app: noise2Gpu,
-  tags: ["noise", "perlin-noise", "gpu"]
+  tags: ["noise", "perlin-noise", "gpu", "book-of-shaders"]
 });
 
 
@@ -224,7 +224,7 @@ miniApps.push({
   symbol: "░ ₃",
   appId: "noise-3",
   app: noise3,
-  tags: ["noise", "fractal-brownian-motion"]
+  tags: ["noise", "fractal-brownian-motion", "book-of-shaders"]
 });
 
 miniApps.push({
@@ -232,7 +232,7 @@ miniApps.push({
   symbol: "░ ₄",
   appId: "noise-4",
   app: noise4,
-  tags: ["noise", "patterns"]
+  tags: ["noise", "patterns", "book-of-shaders"]
 });
 
 
@@ -241,7 +241,7 @@ miniApps.push({
   symbol: "▓ ₄",
   appId: "noise-4-gpu",
   app: noise4Gpu,
-  tags: ["noise", "patterns", "gpu"]
+  tags: ["noise", "patterns", "gpu", "book-of-shaders"]
 });
 
 miniApps.push({
@@ -249,7 +249,7 @@ miniApps.push({
   symbol: "░ ₅",
   appId: "noise-5",
   app: noise5,
-  tags: ["noise", "voronoi-noise"]
+  tags: ["noise", "voronoi-noise", "book-of-shaders"]
 })
 
 miniApps.push({
