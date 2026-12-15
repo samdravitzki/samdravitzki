@@ -1,9 +1,11 @@
+import { MiniApp } from "../mini-app";
 import noise1 from "./noise-1";
 
-export const miniApp = {
+export const miniApp: MiniApp = {
   name: "noise-1",
   symbol: "░ ₁",
   appId: "noise-1",
   app: noise1,
-  tags: ["noise", "white-noise", "book-of-shaders"]
-}
+  createdAt: 1795942300000,
+  tags: ["noise", "white-noise", "book-of-shaders"],
+};

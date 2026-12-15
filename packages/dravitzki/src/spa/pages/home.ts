@@ -1,4 +1,4 @@
-import miniApps from "../mini-apps";
+import { miniApps } from "../../mini-apps";
 import Page from "./Page";
 
 function createMiniAppButton(name: string, symbol: string) {
@@ -15,20 +15,23 @@ const homePage: Page = (container: HTMLElement, { navigate }) => {
         style="display: flex; gap: 4px; flex-wrap: wrap; justify-content: center;"
       >
         ${miniApps
-      .filter((appInfo) => appInfo.type === "experience")
-      .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
-      .join("")}
+          .filter((appInfo) => appInfo.type === "experience")
+          .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
+          .join("")}
       </div>
       <h4>Experiments, Tests and Studies</h4>
       <div
         style="display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;max-width: 720px;"
       >
         ${miniApps
-      .filter(
-        (appInfo) => appInfo.type === "experiment/test/study" || !appInfo.type,
-      )
-      .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
-      .join("")}
+          .toSorted((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+          .toReversed()
+          .filter(
+            (appInfo) =>
+              appInfo.type === "experiment/test/study" || !appInfo.type,
+          )
+          .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
+          .join("")}
       </div>
 `;
 

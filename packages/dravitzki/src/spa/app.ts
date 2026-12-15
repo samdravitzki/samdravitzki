@@ -1,4 +1,4 @@
-import miniApps from "./mini-apps";
+import {miniApps} from "../mini-apps";
 import notFoundPage from "./pages/404";
 import homePage from "./pages/home";
 import createMiniAppPage from "./pages/mini-app";
