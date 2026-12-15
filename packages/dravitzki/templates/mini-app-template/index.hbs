@@ -1,0 +1,13 @@
+import { MiniApp } from "../mini-app";
+import {{camelCase name}} from "./{{kebabCase name}}";
+
+export const miniApp: MiniApp = {
+  name: "{{kebabCase name}}",
+  symbol: "{{symbol}}",
+  appId: "{{kebabCase name}}",
+  app: {{camelCase name }},
+  createdAt: {{timestamp}},
+  tags: [{{#each (split tags ",")}}
+    "{{this}}",
+  {{/each}}]
+};

@@ -15,14 +15,14 @@ import {
   Typography,
 } from "@dravitzki/dufus-engine/parts/p5";
 
-export default function {{ camelCase name }}(parent: HTMLElement) {
+export default function noise_3Gpu(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .build();
 
-  engine.part(p5Part(parent, { background: "{{ bgColor }}" }));
+  engine.part(p5Part(parent, { background: "#000" }));
   engine.part(inspector());
 
   engine.system(
@@ -36,7 +36,7 @@ export default function {{ camelCase name }}(parent: HTMLElement) {
           position: canvasBounds.center.center,
         }),
         Typography({
-          text: "[{{ name }}]",
+          text: "[noise-3-gpu]",
           size: 25,
           align: "center",
           font: "Courier New",
