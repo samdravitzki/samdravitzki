@@ -71,7 +71,7 @@ export default class Snake {
     const [head] = this.chunks;
 
     const nextHeadPosition = head.position.plus(
-      changeInPosition.times(this.chunkSize),
+      changeInPosition.scale(this.chunkSize),
     );
     const nextHeadPositionInBounds = bounds.boundedMod(nextHeadPosition);
 

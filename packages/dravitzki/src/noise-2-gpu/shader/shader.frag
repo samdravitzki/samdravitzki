@@ -55,6 +55,7 @@ float pnoise(vec2 st) {
     vec2 i = floor(st);
     vec2 f = fract(st);
 
+    // cubic hermite lerp
     vec2 u = f * f * (3.0 - 2.0 * f);
 
     vec2 v0 = vec2(0.0, 0.0);
@@ -72,9 +73,13 @@ float pnoise(vec2 st) {
 void main() {
     vec2 st = gl_FragCoord.xy / u_resolution;
 
-    float result = pnoise(st * u_frequency + u_offset) * u_amplitude;
+    float result = pnoise(st * u_frequency + u_offset);
 
-    result += u_amplitude * 0.5;
+    // switch from -1 to 1 -> 0 to 1
+    result = (result + 1.0) * 0.5;
+
+    // apply amplitude
+    result *= u_amplitude;
 
     float hue = (result * 36.0 + 100.0) / 360.0;
     float sat = (result * 50.0 + 50.0) / 100.0;

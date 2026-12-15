@@ -62,7 +62,7 @@ describe("times method", () => {
     const vector = new Vector(20, 3);
     const scalar = 10;
 
-    const result = vector.times(scalar);
+    const result = vector.scale(scalar);
 
     expect(result.x).toEqual(200);
     expect(result.y).toEqual(30);

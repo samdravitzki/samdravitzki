@@ -43,7 +43,7 @@ export default class Bounds {
       top: Vector.create(centerX, this.min.y),
       right: Vector.create(this.max.x, centerY),
       bottom: Vector.create(centerX, this.max.y),
-      center: this.max.minus(this.min).times(0.5).plus(this.min),
+      center: this.max.minus(this.min).scale(0.5).plus(this.min),
     };
   }
 

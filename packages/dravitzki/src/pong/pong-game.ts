@@ -210,7 +210,7 @@ function backboardCollisionHandlingSystem(
       state.score.setValue([playerScore, aiScore + 1]);
       // Reset ball directed towards player
       ballVelocity!.componentData = new Vector(-0.5, -0.5).plus(
-        new Vector(-0.1, -0.1).times(playerScore + aiScore),
+        new Vector(-0.1, -0.1).scale(playerScore + aiScore),
       );
     }
 
@@ -219,7 +219,7 @@ function backboardCollisionHandlingSystem(
 
       // Reset ball directed towards ai
       ballVelocity!.componentData = new Vector(0.5, -0.5).plus(
-        new Vector(0.1, -0.1).times(playerScore + aiScore),
+        new Vector(0.1, -0.1).scale(playerScore + aiScore),
       );
     }
 
@@ -352,7 +352,7 @@ function ballMovementSystem(world: World) {
   ])[0];
 
   position.componentData.position = position.componentData.position.plus(
-    velocity.componentData.times(speed.componentData),
+    velocity.componentData.scale(speed.componentData),
   );
 }
 
@@ -382,7 +382,7 @@ function ballTrajectorySystem(
 
   // Start the ray a little back from the start of the center of the ball to mitigate issues with tunneling
   let start = ballPosition.componentData.position.minus(
-    ballVelocity.componentData.normalised().times(10),
+    ballVelocity.componentData.normalised().scale(10),
   );
   let direction = ballVelocity.componentData;
 

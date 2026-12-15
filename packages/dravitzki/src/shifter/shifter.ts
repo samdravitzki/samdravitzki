@@ -45,7 +45,7 @@ function buildGate(world: World, resources: ResourcePool) {
   // Draw edges
   for (const node of Object.values(commonGate)) {
     for (const neighbour of node.neighbours) {
-      const midPoint = node.position.plus(neighbour.node.position).times(0.5);
+      const midPoint = node.position.plus(neighbour.node.position).scale(0.5);
 
       const position = Position({
         position: midPoint.plus(canvasBounds.center.center),

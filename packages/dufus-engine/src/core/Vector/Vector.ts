@@ -26,8 +26,20 @@ export default class Vector {
     return new Vector(this.x - other.x, this.y - other.y);
   }
 
-  times(scalar: number): Vector {
+  scale(scalar: number): Vector {
     return new Vector(this.x * scalar, this.y * scalar);
+  }
+
+  times(other: Vector): Vector {
+    return new Vector(this.x * other.x, this.y * other.y);
+  }
+
+  floor(): Vector {
+    return new Vector(Math.floor(this.x), Math.floor(this.y));
+  }
+
+  fract(): Vector {
+    return new Vector(this.x % 1, this.y % 1);
   }
 
   /**
@@ -70,7 +82,7 @@ export default class Vector {
    * This looks worth reading to learn more https://chicio.medium.com/how-to-calculate-the-reflection-vector-7f8cab12dc42
    */
   reflect(normal: Vector): Vector {
-    return this.minus(normal.times(this.dot(normal) * 2));
+    return this.minus(normal.scale(this.dot(normal) * 2));
   }
 
   /**
@@ -81,7 +93,7 @@ export default class Vector {
    * @returns The interpolated vector
    */
   static lerp(start: Vector, end: Vector, t: number): Vector {
-    return start.plus(end.minus(start).times(t));
+    return start.plus(end.minus(start).scale(t));
   }
 
   toString() {

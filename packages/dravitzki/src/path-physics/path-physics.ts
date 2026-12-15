@@ -123,7 +123,7 @@ export default function pathPhysicsDemo(parent: HTMLElement) {
     engine.trigger.on("fixed-update"),
     (world, resources, state, eventEmitter, payload) => {
       for (const [vel] of world.query([Velocity, Position])) {
-        const gravity = GRAVITY.times(payload.deltaTime / 1000);
+        const gravity = GRAVITY.scale(payload.deltaTime / 1000);
 
         vel.componentData = vel.componentData.plus(gravity);
       }
@@ -141,7 +141,7 @@ export default function pathPhysicsDemo(parent: HTMLElement) {
         AngularVelocity,
       ])) {
         pos.componentData.position = pos.componentData.position.plus(
-          vel.componentData.times(payload.deltaTime / 1000),
+          vel.componentData.scale(payload.deltaTime / 1000),
         );
 
         rot.componentData.rotation =

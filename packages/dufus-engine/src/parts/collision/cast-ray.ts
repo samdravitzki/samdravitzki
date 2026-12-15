@@ -48,7 +48,7 @@ export function castRay(
     if (collider.componentData.type === "aabb") {
       const line: Line = {
         start: ray.position,
-        end: ray.position.plus(ray.direction.times(ray.length)),
+        end: ray.position.plus(ray.direction.scale(ray.length)),
       };
 
       const rectangle: Aabb = {

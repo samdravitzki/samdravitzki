@@ -108,7 +108,7 @@ export default function collisionDemo(parent: HTMLElement) {
     engine.trigger.on("fixed-update"),
     (world, resources, state, eventEmitter, payload) => {
       for (const [vel] of world.query([Velocity, Position, Speed, ballTag])) {
-        const gravity = GRAVITY.times(payload.deltaTime / 1000);
+        const gravity = GRAVITY.scale(payload.deltaTime / 1000);
 
         vel.componentData = vel.componentData.plus(gravity);
       }
@@ -127,8 +127,8 @@ export default function collisionDemo(parent: HTMLElement) {
       ])) {
         pos.componentData.position = pos.componentData.position.plus(
           vel.componentData
-            .times(speed.componentData)
-            .times(payload.deltaTime / 1000),
+            .scale(speed.componentData)
+            .scale(payload.deltaTime / 1000),
         );
       }
     },
@@ -161,7 +161,7 @@ export default function collisionDemo(parent: HTMLElement) {
       const ballPosition = ballEntity.getComponent(Position)!;
       ballPosition.componentData.position =
         ballPosition.componentData.position.plus(
-          contact.normal.times(contact.penetration),
+          contact.normal.scale(contact.penetration),
         );
 
       // Reflect velocity

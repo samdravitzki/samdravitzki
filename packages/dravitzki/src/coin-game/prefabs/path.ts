@@ -18,7 +18,7 @@ export function pathNode(position: Vector) {
 }
 
 export function pathEdge(start: Vector, end: Vector) {
-  const midPoint = start.plus(end).times(0.5);
+  const midPoint = start.plus(end).scale(0.5);
 
   return createBundle([
     Position({

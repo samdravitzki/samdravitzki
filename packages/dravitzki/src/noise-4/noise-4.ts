@@ -62,7 +62,6 @@ export default function noise4(parent: HTMLElement) {
     "render-noise",
     engine.trigger.on("update"),
     (world, resources, state) => {
-      const p = resources.get<p5>("p5");
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
       const tileCount = state['tiling:tile-count'].value;
