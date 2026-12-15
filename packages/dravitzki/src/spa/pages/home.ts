@@ -19,13 +19,13 @@ const homePage: Page = (container: HTMLElement, { navigate }) => {
       .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
       .join("")}
       </div>
-      <h4>The Lab</h4>
+      <h4>Experiments, Tests and Studies</h4>
       <div
         style="display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;max-width: 720px;"
       >
         ${miniApps
       .filter(
-        (appInfo) => appInfo.type === "experiment/test" || !appInfo.type,
+        (appInfo) => appInfo.type === "experiment/test/study" || !appInfo.type,
       )
       .map((appInfo) => createMiniAppButton(appInfo.name, appInfo.symbol))
       .join("")}
