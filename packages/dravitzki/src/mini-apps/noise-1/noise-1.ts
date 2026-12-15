@@ -12,8 +12,8 @@ import {
   ShapeStyle,
   Square,
 } from "@dravitzki/dufus-engine/parts/p5";
-import { batch } from "../lib/batch/batch";
-import { grid } from "../lib/grid/grid";
+import { batch } from "../../lib/batch/batch";
+import { grid } from "../../lib/grid/grid";
 
 export default function noise1(parent: HTMLElement) {
   const engine = dufus()

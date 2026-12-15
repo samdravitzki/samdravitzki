@@ -13,10 +13,10 @@ import {
   ShapeStyle,
   Square,
 } from "@dravitzki/dufus-engine/parts/p5";
-import { stateTweaker } from "../lib/parts/state-tweaker/stateTweaker";
-import { loop } from "../lib/loop/loop";
-import { batch } from "../lib/batch/batch";
-import { grid } from "../lib/grid/grid";
+import { stateTweaker } from "../../lib/parts/state-tweaker/stateTweaker";
+import { loop } from "../../lib/loop/loop";
+import { batch } from "../../lib/batch/batch";
+import { grid } from "../../lib/grid/grid";
 
 
 /**

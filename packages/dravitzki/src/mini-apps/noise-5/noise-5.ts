@@ -13,25 +13,73 @@ import {
   ShapeStyle,
   Square,
 } from "@dravitzki/dufus-engine/parts/p5";
-import { stateTweaker } from "../lib/parts/state-tweaker/stateTweaker";
-import { loop } from "../lib/loop/loop";
-import { batch } from "../lib/batch/batch";
-import { grid } from "../lib/grid/grid";
+import { stateTweaker } from "../../lib/parts/state-tweaker/stateTweaker";
+import { loop } from "../../lib/loop/loop";
+import { batch } from "../../lib/batch/batch";
+import { grid } from "../../lib/grid/grid";
+import { random } from '../../lib/random/random';
 
-export default function noise4(parent: HTMLElement) {
+
+/**
+ * Generate a random vector
+ * 
+ * @param seed A vector. Where the same input vector will result in the same random output vector
+ * @returns random vector with x and y between 0 and 1
+ */
+function randomVector(seed: Vector = Vector.create(Date.now(), Date.now() / 2)) {
+  const hashA = 79 * seed.x + 31 * seed.y;
+  const hashB = 97 * seed.x + 17 * seed.y;
+  return Vector.create(random(hashA), random(hashB));
+}
+
+function worley(u: number, v: number, options: {
+  tileCount?: number
+}): number {
+
+  const tileCount = options.tileCount ?? 3;
+  const tileU = (u * tileCount) % 1;
+  const tileV = (v * tileCount) % 1;
+  const tileUV = Vector.create(tileU, tileV);
+
+  const tileX = Math.floor(u * tileCount)
+  const tileY = Math.floor(v * tileCount)
+  const tile = Vector.create(tileX, tileY);
+
+
+  let result = 1;
+
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+
+      const neighbour = Vector.create(i, j);
+      const point = randomVector(neighbour.plus(tile))
+
+      const dist = neighbour.plus(point).minus(tileUV).length();
+
+      if (dist < result) {
+        result = dist;
+      }
+    }
+  }
+
+  return result;
+}
+
+
+export default function noise5(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
-    .state('tiling:tile-count', 3) // Number of tiles on an axis
+    .state('worley:tile-count', 3) // Number of tiles on an axis
     .build();
 
   engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
   engine.part(inspector());
   engine.part(stateTweaker({
-    title: 'Tiling',
+    title: 'Worley noise',
     bindings: [{
-      key: 'tiling:tile-count', params: {
+      key: 'worley:tile-count', params: {
         min: 0,
         step: 1,
       }
@@ -64,7 +112,7 @@ export default function noise4(parent: HTMLElement) {
     (world, resources, state) => {
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
-      const tileCount = state['tiling:tile-count'].value;
+      const tileCount = state['worley:tile-count'].value;
       const sizeX = canvasBounds.width / countX;
       const sizeY = canvasBounds.height / countY;
 
@@ -74,9 +122,7 @@ export default function noise4(parent: HTMLElement) {
       for (const [x, y] of nextItems) {
         const u = x / countX;
         const v = y / countY;
-
-        const tiledU = (u * tileCount) % 1;
-        const tiledV = (v * tileCount) % 1;
+        let minDist = worley(u, v, { tileCount });
 
         world.spit(
           Position({
@@ -93,7 +139,7 @@ export default function noise4(parent: HTMLElement) {
             text: "sample"
           }),
           ShapeStyle({
-            fill: [tiledU * 360, tiledV * 100, tiledU * 100]
+            fill: [277, 0, minDist * 100]
           }),
           SingleFrameLifeTime()
         )

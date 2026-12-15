@@ -18,8 +18,8 @@ import {
   p5Part,
   MousePosition,
 } from "@dravitzki/dufus-engine/parts/p5";
-import poissonDisc from "../lib/poisson-disc/poisson-disc";
-import randomDots from "../lib/random-dots/random-dots";
+import poissonDisc from "../../lib/poisson-disc/poisson-disc";
+import randomDots from "../../lib/random-dots/random-dots";
 
 const pallete = {
   background: "#151515",

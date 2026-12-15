@@ -5,7 +5,7 @@ import {
   createBundle,
   Position,
 } from "@dravitzki/dufus-engine";
-import randomInt from "../lib/randomInt/randomInt";
+import randomInt from "../../lib/randomInt/randomInt";
 import { ShapeStyle, Typography } from "@dravitzki/dufus-engine/parts/p5";
 
 export const fadedTag = tag("faded");

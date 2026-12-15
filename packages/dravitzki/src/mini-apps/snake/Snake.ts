@@ -1,6 +1,6 @@
 import { Vector, Bounds } from "@dravitzki/dufus-engine";
 import Direction from "./Direction/Direction";
-import range from "../lib/range/range";
+import range from "../../lib/range/range";
 
 class SnakeChunk {
   position: Vector;

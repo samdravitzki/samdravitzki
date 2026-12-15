@@ -8,7 +8,7 @@ import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
 import {
   p5Part,
 } from "@dravitzki/dufus-engine/parts/p5";
-import { stateTweaker } from "../lib/parts/state-tweaker/stateTweaker";
+import { stateTweaker } from "../../lib/parts/state-tweaker/stateTweaker";
 import vert from "./shader/shader.vert?raw";
 import frag from "./shader/shader.frag?raw";
 

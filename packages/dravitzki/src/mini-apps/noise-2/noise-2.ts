@@ -13,10 +13,10 @@ import {
   ShapeStyle,
   Square,
 } from "@dravitzki/dufus-engine/parts/p5";
-import { batch } from "../lib/batch/batch";
-import { grid } from "../lib/grid/grid";
-import { loop } from "../lib/loop/loop";
-import { stateTweaker } from "../lib/parts/state-tweaker/stateTweaker";
+import { batch } from "../../lib/batch/batch";
+import { grid } from "../../lib/grid/grid";
+import { loop } from "../../lib/loop/loop";
+import { stateTweaker } from "../../lib/parts/state-tweaker/stateTweaker";
 
 const DEFAULT_PERLIN_FREQUENCY = 10;
 const DEFAULT_PERLIN_AMPLITUDE = 1;
