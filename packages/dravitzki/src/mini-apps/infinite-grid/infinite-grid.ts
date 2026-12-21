@@ -12,6 +12,7 @@ export default function infiniteGrid(parent: HTMLElement) {
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .state("infinite-grid:zoom", 1)
+    .state("infinite-grid:base", 2)
     .state("infinite-grid:offset", { x: 0, y: 0 })
     .build();
 
@@ -25,9 +26,19 @@ export default function infiniteGrid(parent: HTMLElement) {
       bindings: [
         {
           key: "infinite-grid:zoom",
+          params: {
+            min: 0.01,
+          },
         },
         {
           key: "infinite-grid:offset",
+        },
+        {
+          key: "infinite-grid:base",
+          params: {
+            min: 2,
+            step: 1,
+          },
         },
       ],
     }),
@@ -68,6 +79,7 @@ export default function infiniteGrid(parent: HTMLElement) {
 
       const zoom = state["infinite-grid:zoom"].value;
       const offset = state["infinite-grid:offset"].value;
+      const base = state["infinite-grid:base"].value;
 
       noiseBuffer.shader(noiseShader);
       noiseShader.setUniform("u_resolution", [
@@ -76,6 +88,7 @@ export default function infiniteGrid(parent: HTMLElement) {
       ]);
       noiseShader.setUniform("u_zoom", zoom);
       noiseShader.setUniform("u_offset", [offset.x, offset.y]);
+      noiseShader.setUniform("u_base", base);
 
       noiseBuffer.background(0, 0);
       noiseBuffer.noStroke();
