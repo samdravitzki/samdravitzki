@@ -24,14 +24,16 @@ uniform vec2 u_offset;
 * This then enables us to use fract on the log of the zoom giving us a 
 * value that tells us exactly how far we are between the current value
 * and its power of two. This value is then used to mix the grids.
+* 
+* Comments on this shader are pretty mental :) 
 */
 void main() {
+    // centered uv + correct for aspect ratio
+    // where y axis ranging from -1 to 1
+    // and x axis following aspect ratio (based off the y axis)
     vec2 uv = gl_FragCoord.xy / u_resolution;
-
-    // convert to centered coords
     uv = uv * 2.0 - 1.0;
-    // apply transformations to uv
-    uv = u_offset + uv / u_zoom;
+    uv.x *= u_resolution.x / u_resolution.y;
 
     // change of base formula
     float logZoom = log2(u_zoom) / log2(u_base); // convert the constant input to logarithmic
@@ -40,27 +42,39 @@ void main() {
     
     float zoomPhase = fract(logZoom); // zoom phase tells us how far we are between zoom levels
 
+    // Wrap zoom to minimise large number resulting in floating point errors
+    float wrappedZoom = pow(u_base, zoomPhase);
+
+
     // grid scale is the original zoom rounded to the nearest power of two
     // linking a grid to the constant input zoom
 
     float upperGridScale = pow(u_base, zoomLevel);
     float lowerGridScale = upperGridScale * u_base; // same as exp2(zoomLevel+1)
 
-    vec2 currentGridCoords = fract(uv * upperGridScale); // pos of frag in parent cell
-    vec2 nextGridCoord = fract(uv * lowerGridScale); // pos of frag in child cell
+    vec2 upperGridOffset = fract(u_offset * upperGridScale);
+    vec2 lowerGridOffset = fract(u_offset * lowerGridScale);
+
+    // apply transformations to upper and lower grid
+    vec2 upperGridCoords = fract(uv / wrappedZoom + upperGridOffset); // pos of frag in parent cell
+    vec2 lowerGridCoord = fract(uv * u_base / wrappedZoom + lowerGridOffset); // pos of frag in child cell
+
 
     vec3 gridColor = vec3(
-        fract(currentGridCoords.x * 0.25),
-        fract(currentGridCoords.y * 0.25),
+        fract(upperGridCoords.x * 0.25),
+        fract(upperGridCoords.y * 0.25),
         0.2
     );
     vec3 childGridColor = vec3(
-        fract(nextGridCoord.x * 0.25),
-        fract(nextGridCoord.y * 0.25),
+        fract(lowerGridCoord.x * 0.25),
+        fract(lowerGridCoord.y * 0.25),
         0.2
     );
 
-    vec3 color = mix(gridColor, childGridColor, zoomPhase);
+    float blend = smoothstep(0.0, 1.0, zoomPhase);
+
+    vec3 color = mix(gridColor, childGridColor, blend);
 
     gl_FragColor = vec4(color, 1.0);
+
 }

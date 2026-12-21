@@ -26,9 +26,6 @@ export default function infiniteGrid(parent: HTMLElement) {
       bindings: [
         {
           key: "infinite-grid:zoom",
-          params: {
-            min: 0.01,
-          },
         },
         {
           key: "infinite-grid:offset",
@@ -68,10 +65,23 @@ export default function infiniteGrid(parent: HTMLElement) {
     },
   );
 
+  // engine.system(
+  //   "animated-zoom",
+  //   engine.trigger.on("update"),
+  //   (world, resources, state, emitter, payload) => {
+  //     const base = state["infinite-grid:base"].value;
+  //     const zoom = state["infinite-grid:zoom"].value;
+  //     const zoomSpeed = 0.0004;
+  //     state["infinite-grid:zoom"].setValue(
+  //       zoom + (zoom / base) * payload.deltaTime * zoomSpeed,
+  //     );
+  //   },
+  // );
+
   engine.system(
     "noise-renderer",
     engine.trigger.on("after-update"),
-    (world, resources, state) => {
+    (world, resources, state, emitter, payload) => {
       const p = resources.get<p5>("p5");
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
       const noiseBuffer = resources.get<p5.Graphics>("noise-buffer");
@@ -81,12 +91,14 @@ export default function infiniteGrid(parent: HTMLElement) {
       const offset = state["infinite-grid:offset"].value;
       const base = state["infinite-grid:base"].value;
 
+      const powZoom = Math.pow(zoom, base);
+
       noiseBuffer.shader(noiseShader);
       noiseShader.setUniform("u_resolution", [
-        canvasBounds.width,
-        canvasBounds.height,
+        noiseBuffer.width,
+        noiseBuffer.height,
       ]);
-      noiseShader.setUniform("u_zoom", zoom);
+      noiseShader.setUniform("u_zoom", powZoom);
       noiseShader.setUniform("u_offset", [offset.x, offset.y]);
       noiseShader.setUniform("u_base", base);
 
@@ -94,14 +106,14 @@ export default function infiniteGrid(parent: HTMLElement) {
       noiseBuffer.noStroke();
 
       noiseBuffer.quad(
-        -canvasBounds.width / 2,
-        -canvasBounds.height / 2,
-        canvasBounds.width + canvasBounds.width / 2,
-        -canvasBounds.height / 2,
-        canvasBounds.width + canvasBounds.width / 2,
-        canvasBounds.height + canvasBounds.height / 2,
-        -canvasBounds.width / 2,
-        canvasBounds.height + canvasBounds.height / 2,
+        -noiseBuffer.width / 2,
+        -noiseBuffer.height / 2,
+        noiseBuffer.width + noiseBuffer.width / 2,
+        -noiseBuffer.height / 2,
+        noiseBuffer.width + noiseBuffer.width / 2,
+        noiseBuffer.height + noiseBuffer.height / 2,
+        -noiseBuffer.width / 2,
+        noiseBuffer.height + noiseBuffer.height / 2,
       );
 
       p.image(noiseBuffer, 0, 0, canvasBounds.width, canvasBounds.height);
