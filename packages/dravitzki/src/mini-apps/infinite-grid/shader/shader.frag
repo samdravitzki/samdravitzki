@@ -104,7 +104,7 @@ void main() {
     float blend = smoothstep(0.0, 1.0, zoomPhase);
 
     // float line = max(lineX, lineY);
-    float upperGridline = gridLine(upperGridCoord, 2.0, 0.2);
+    float upperGridline = gridLine(upperGridCoord, 1.0, 0.2);
     float lowerGridline = gridLine(lowerGridCoord, 1.0, 0.2);
 
     float line = max(upperGridline, (lowerGridline * 0.6) * blend);
