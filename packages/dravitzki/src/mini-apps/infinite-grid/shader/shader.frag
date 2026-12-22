@@ -1,9 +1,50 @@
+#version 300 es
+
 precision highp float;
 
 uniform vec2 u_resolution;
 uniform float u_zoom;
 uniform float u_base;
 uniform vec2 u_offset;
+
+out vec4 fragColor;
+
+float gridLine(vec2 gridCoord, float lineWidthPixels, float smoothness){
+    vec2 cellCoord = fract(gridCoord);
+    
+    
+    float lineDistanceX = min(cellCoord.x, 1.0 - cellCoord.x);
+    float lineDistanceY = min(cellCoord.y, 1.0 - cellCoord.y);
+    float lineDistance = min(lineDistanceX, lineDistanceY);
+
+    // fwidth(lowerGridCoord.x) tells us how much the lowerGridCoord.x 
+    // changes over one pixel. Therefore multiplying by 1.5 will give us
+    // a two pixel line width.
+    // NOTE: The line distance isn't used directly as it depends on the cell
+    // coords which wrap each cell due to the fract causing undesirable artifacts.
+    float lineWidthX = fwidth(gridCoord.x) * lineWidthPixels;
+    float lineWidthY = fwidth(gridCoord.y) * lineWidthPixels;
+
+    // use smoothstep to anti-alias
+    float lineX = 1.0 - smoothstep(
+        lineWidthX * smoothness, 
+        lineWidthX * (1.0 + smoothness), 
+        lineDistance
+    );
+
+    float lineY = 1.0 - smoothstep(
+        lineWidthY * smoothness, 
+        lineWidthY * (1.0 + smoothness), 
+        lineDistance
+    );
+    
+    // float lineX = step(lineDistance, lineWidthX);
+    // float lineY = step(lineDistance, lineWidthY);
+
+    float line = max(lineX, lineY);
+
+    return line;
+}
 
 /**
 * How does the infinite zoom work?
@@ -56,25 +97,22 @@ void main() {
     vec2 lowerGridOffset = fract(u_offset * lowerGridScale);
 
     // apply transformations to upper and lower grid
-    vec2 upperGridCoords = fract(uv / wrappedZoom + upperGridOffset); // pos of frag in parent cell
-    vec2 lowerGridCoord = fract(uv * u_base / wrappedZoom + lowerGridOffset); // pos of frag in child cell
+    vec2 upperGridCoord = uv / wrappedZoom + upperGridOffset; // pos of frag in parent cell
+    vec2 lowerGridCoord = uv * (u_base / wrappedZoom) + lowerGridOffset; // pos of frag in child cell
 
-
-    vec3 gridColor = vec3(
-        fract(upperGridCoords.x * 0.25),
-        fract(upperGridCoords.y * 0.25),
-        0.2
-    );
-    vec3 childGridColor = vec3(
-        fract(lowerGridCoord.x * 0.25),
-        fract(lowerGridCoord.y * 0.25),
-        0.2
-    );
 
     float blend = smoothstep(0.0, 1.0, zoomPhase);
 
-    vec3 color = mix(gridColor, childGridColor, blend);
+    // float line = max(lineX, lineY);
+    float upperGridline = gridLine(upperGridCoord, 2.0, 0.2);
+    float lowerGridline = gridLine(lowerGridCoord, 1.0, 0.2);
 
-    gl_FragColor = vec4(color, 1.0);
+    float line = max(upperGridline, (lowerGridline * 0.6) * blend);
+    vec3 color = vec3(line);
+
+    // gamma correction
+    color = pow(color, vec3(1.0 / 2.2));
+
+    fragColor = vec4(color, 1.0);
 
 }

@@ -11,13 +11,14 @@ export default function infiniteGrid(parent: HTMLElement) {
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
-    .state("infinite-grid:zoom", 1)
-    .state("infinite-grid:base", 2)
-    .state("infinite-grid:offset", { x: 0, y: 0 })
+    .state("infinite-grid:zoom", 0.1)
+    .state("infinite-grid:base", 10)
+    .state("infinite-grid:offset", { x: 0.5, y: 0.5 })
+    .state("infinite-grid:auto-zoom", false)
     .build();
 
   engine.part(
-    p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }),
+    p5Part(parent, { size: [500, 400], background: "#000", clearFrame: false }),
   );
   engine.part(inspector());
   engine.part(
@@ -26,6 +27,12 @@ export default function infiniteGrid(parent: HTMLElement) {
       bindings: [
         {
           key: "infinite-grid:zoom",
+          params: {
+            step: 0.01,
+          },
+        },
+        {
+          key: "infinite-grid:auto-zoom",
         },
         {
           key: "infinite-grid:offset",
@@ -52,31 +59,38 @@ export default function infiniteGrid(parent: HTMLElement) {
 
       const noiseShader = p.createShader(vert, frag);
 
-      const noiseBuffer = p.createGraphics(
+      const graphicsBuffer = p.createGraphics(
         canvasBounds.width,
         canvasBounds.height,
         p.WEBGL,
       );
 
-      noiseBuffer.pixelDensity(1);
+      graphicsBuffer.pixelDensity(1);
 
       resources.set("noise-shader", noiseShader);
-      resources.set("noise-buffer", noiseBuffer);
+      resources.set("graphics-buffer", graphicsBuffer);
     },
   );
 
-  // engine.system(
-  //   "animated-zoom",
-  //   engine.trigger.on("update"),
-  //   (world, resources, state, emitter, payload) => {
-  //     const base = state["infinite-grid:base"].value;
-  //     const zoom = state["infinite-grid:zoom"].value;
-  //     const zoomSpeed = 0.0004;
-  //     state["infinite-grid:zoom"].setValue(
-  //       zoom + (zoom / base) * payload.deltaTime * zoomSpeed,
-  //     );
-  //   },
-  // );
+  engine.system(
+    "animated-zoom",
+    engine.trigger.on("update"),
+    (world, resources, state, emitter, payload) => {
+      if (!state["infinite-grid:auto-zoom"].value) {
+        return;
+      }
+
+      const base = state["infinite-grid:base"].value;
+      const zoom = state["infinite-grid:zoom"].value;
+      const zoomSpeed = 0.00005;
+
+      const zoomIncrement = base * payload.deltaTime * zoomSpeed;
+
+      state["infinite-grid:zoom"].setValue(
+        (zoom + zoomIncrement) % 10, // mod needed because when zoom gets too big it breaks
+      );
+    },
+  );
 
   engine.system(
     "noise-renderer",
@@ -84,39 +98,39 @@ export default function infiniteGrid(parent: HTMLElement) {
     (world, resources, state, emitter, payload) => {
       const p = resources.get<p5>("p5");
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
-      const noiseBuffer = resources.get<p5.Graphics>("noise-buffer");
+      const graphicsBuffer = resources.get<p5.Graphics>("graphics-buffer");
       const noiseShader = resources.get<p5.Shader>("noise-shader");
 
       const zoom = state["infinite-grid:zoom"].value;
       const offset = state["infinite-grid:offset"].value;
       const base = state["infinite-grid:base"].value;
 
-      const powZoom = Math.pow(zoom, base);
+      const powZoom = Math.pow(base, zoom);
 
-      noiseBuffer.shader(noiseShader);
+      graphicsBuffer.shader(noiseShader);
       noiseShader.setUniform("u_resolution", [
-        noiseBuffer.width,
-        noiseBuffer.height,
+        graphicsBuffer.width,
+        graphicsBuffer.height,
       ]);
       noiseShader.setUniform("u_zoom", powZoom);
       noiseShader.setUniform("u_offset", [offset.x, offset.y]);
       noiseShader.setUniform("u_base", base);
 
-      noiseBuffer.background(0, 0);
-      noiseBuffer.noStroke();
+      graphicsBuffer.background(0, 0);
+      graphicsBuffer.noStroke();
 
-      noiseBuffer.quad(
-        -noiseBuffer.width / 2,
-        -noiseBuffer.height / 2,
-        noiseBuffer.width + noiseBuffer.width / 2,
-        -noiseBuffer.height / 2,
-        noiseBuffer.width + noiseBuffer.width / 2,
-        noiseBuffer.height + noiseBuffer.height / 2,
-        -noiseBuffer.width / 2,
-        noiseBuffer.height + noiseBuffer.height / 2,
+      graphicsBuffer.quad(
+        -graphicsBuffer.width / 2,
+        -graphicsBuffer.height / 2,
+        graphicsBuffer.width + graphicsBuffer.width / 2,
+        -graphicsBuffer.height / 2,
+        graphicsBuffer.width + graphicsBuffer.width / 2,
+        graphicsBuffer.height + graphicsBuffer.height / 2,
+        -graphicsBuffer.width / 2,
+        graphicsBuffer.height + graphicsBuffer.height / 2,
       );
 
-      p.image(noiseBuffer, 0, 0, canvasBounds.width, canvasBounds.height);
+      p.image(graphicsBuffer, 0, 0, canvasBounds.width, canvasBounds.height);
     },
   );
 
