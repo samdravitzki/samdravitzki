@@ -39,7 +39,7 @@ export default class Vector {
   }
 
   fract(): Vector {
-    return new Vector(this.x % 1, this.y % 1);
+    return this.minus(this.floor());
   }
 
   /**
