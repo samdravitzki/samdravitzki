@@ -110,9 +110,6 @@ export default function noise2(parent: HTMLElement) {
 
         // switch from -1 to 1 -> 0 to 1
         noiseSample = (noiseSample + 1) * 0.5;
-        // if (noiseSample <= 0.01) {
-        //   console.log(noiseSample);
-        // }
 
         // apply amplitude
         noiseSample *= amplitude;
