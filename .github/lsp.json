@@ -1,0 +1,12 @@
+{
+  "lspServers": {
+    "typescript": {
+      "command": "pnpm",
+      "args": ["exec", "typescript-language-server", "--stdio"],
+      "fileExtensions": {
+        ".ts": "typescript",
+        ".tsx": "typescript"
+      }
+    }
+  }
+}
