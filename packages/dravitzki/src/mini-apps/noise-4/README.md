@@ -1,4 +1,5 @@
-### Noise 4
-Study on how patterns and tiling can be achieved with a pixel by pixel approach. This technique is used in shaders development, notably in voronoi noise alogorithm. 
+### Noise 4 (GPU)
 
-The number of tiles doesn't have any affect on the time the process takes to complete and so can be scaled infinitely.
+Recreation of the noise-4-cpu project but implements as a shader using webgl
+
+Turns out its more practical to implement any operations that are pixel by pixel on the GPU. It was interesting to understand actually how slow it is to implement this kind of stuff on the CPU. But now its time to learn how to use the GPU.

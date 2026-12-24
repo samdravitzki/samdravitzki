@@ -3,9 +3,17 @@ import noise3 from "./noise-3";
 
 export const miniApp: MiniApp = {
   name: "noise-3",
-  symbol: "░ ₃",
+  symbol: "▓ ₃",
   appId: "noise-3",
   app: noise3,
-  createdAt: 1796485082000,
-  tags: ["noise", "fractal-brownian-motion", "book-of-shaders"],
+  createdAt: 1797347845352,
+  tags: [
+    "noise",
+
+    "fractal-brownian-motion",
+
+    "gpu",
+
+    "book-of-shaders",
+  ]
 };

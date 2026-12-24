@@ -66,7 +66,7 @@ function worley(u: number, v: number, options: {
 }
 
 
-export default function noise5(parent: HTMLElement) {
+export default function noise5Cpu(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")

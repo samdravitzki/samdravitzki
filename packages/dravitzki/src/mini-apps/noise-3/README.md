@@ -1,6 +1,2 @@
-### Noise 3
-Study of fractal brownian motion noise
-
-
-#### Resources
-- https://thebookofshaders.com/13/
+### Noise 3 (GPU)
+Implement the fBm demo using shaders

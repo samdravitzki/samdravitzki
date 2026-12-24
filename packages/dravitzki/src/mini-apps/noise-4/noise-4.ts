@@ -1,106 +1,118 @@
-import p5 from 'p5';
-import {
-  dufus,
-  Bounds,
-  Position,
-  Label,
-  tag,
-  Vector,
-} from "@dravitzki/dufus-engine";
+import p5 from "p5";
+import { dufus, Bounds, Vector } from "@dravitzki/dufus-engine";
 import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
-import {
-  p5Part,
-  ShapeStyle,
-  Square,
-} from "@dravitzki/dufus-engine/parts/p5";
+import { p5Part } from "@dravitzki/dufus-engine/parts/p5";
 import { stateTweaker } from "../../lib/parts/state-tweaker/stateTweaker";
-import { loop } from "../../lib/loop/loop";
-import { batch } from "../../lib/batch/batch";
-import { grid } from "../../lib/grid/grid";
+import vert from "./shader/shader.vert?raw";
+import frag from "./shader/shader.frag?raw";
 
 export default function noise4(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
-    .state('tiling:tile-count', 3) // Number of tiles on an axis
+    .state("tiling:tile-count", 3)
+    .state("tiling:resolution", 100)
     .build();
 
-  engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
+  engine.part(
+    p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }),
+  );
   engine.part(inspector());
-  engine.part(stateTweaker({
-    title: 'Tiling',
-    bindings: [{
-      key: 'tiling:tile-count', params: {
-        min: 0,
-        step: 1,
-      }
-    }]
-  }));
+  engine.part(
+    stateTweaker({
+      title: "Tiling",
+      bindings: [
+        {
+          key: "tiling:tile-count",
+          params: {
+            min: 1,
+            step: 1,
+          },
+        },
+        {
+          key: "tiling:resolution",
+          params: {
+            min: 1,
+            max: 500,
+            step: 1,
+          },
+        },
+      ],
+    }),
+  );
 
-
-  const SingleFrameLifeTime = tag('single-frame-lifetime');
   engine.system(
-    'clear-expired-entities',
-    engine.trigger.on("update"),
-    (world) => {
+    "noise-renderer-setup",
+    engine.trigger.on("setup"),
+    (world, resources, state) => {
+      const p = resources.get<p5>("p5");
 
-      for (const [entityId] of world.query(['entity-id', SingleFrameLifeTime])) {
-        world.removeEntity(entityId);
-      }
+      p.noSmooth();
+
+      const noiseShader = p.createShader(vert, frag);
+
+      const resolution = state["tiling:resolution"].value;
+
+      const noiseBuffer = p.createGraphics(resolution, resolution, p.WEBGL);
+
+      noiseBuffer.pixelDensity(1);
+
+      resources.set("noise-shader", noiseShader);
+      resources.set("noise-buffer", noiseBuffer);
     },
   );
 
-
-  const gridSize = 100;
-  const countX = gridSize;
-  const countY = gridSize;
-
-  const gridIterator = loop(batch(grid(countX, countY), 100));
-
   engine.system(
-    "render-noise",
+    "update-res",
     engine.trigger.on("update"),
     (world, resources, state) => {
-      const canvasBounds = resources.get<Bounds>("canvas-bounds");
+      const noiseBuffer = resources.get<p5.Graphics>("noise-buffer");
 
-      const tileCount = state['tiling:tile-count'].value;
-      const sizeX = canvasBounds.width / countX;
-      const sizeY = canvasBounds.height / countY;
+      const resolution = state["tiling:resolution"].value;
 
-      const nextItems = gridIterator.next().value;
-      if (!nextItems) return;
-
-      for (const [x, y] of nextItems) {
-        const u = x / countX;
-        const v = y / countY;
-
-        const tiledU = (u * tileCount) % 1;
-        const tiledV = (v * tileCount) % 1;
-
-        world.spit(
-          Position({
-            position: Vector.create(
-              x * sizeX + (sizeX / 2),
-              y * sizeY + (sizeY / 2),
-            )
-          }),
-          Square({
-            width: sizeX,
-            height: sizeY
-          }),
-          Label({
-            text: "sample"
-          }),
-          ShapeStyle({
-            fill: [tiledU * 360, tiledV * 100, tiledU * 100]
-          }),
-          SingleFrameLifeTime()
-        )
+      if (
+        resolution !== noiseBuffer.width ||
+        resolution !== noiseBuffer.height
+      ) {
+        noiseBuffer.resizeCanvas(resolution, resolution);
       }
     },
   );
 
+  engine.system(
+    "noise-renderer",
+    engine.trigger.on("after-update"),
+    (world, resources, state) => {
+      const p = resources.get<p5>("p5");
+      const canvasBounds = resources.get<Bounds>("canvas-bounds");
+      const tileCount = state["tiling:tile-count"].value;
+      const resolution = state["tiling:resolution"].value;
+
+      const noiseBuffer = resources.get<p5.Graphics>("noise-buffer");
+      const noiseShader = resources.get<p5.Shader>("noise-shader");
+
+      noiseBuffer.shader(noiseShader);
+      noiseShader.setUniform("u_resolution", [resolution, resolution]);
+      noiseShader.setUniform("u_tile_count", tileCount);
+
+      noiseBuffer.background(0, 0);
+      noiseBuffer.noStroke();
+
+      noiseBuffer.quad(
+        -resolution / 2,
+        -resolution / 2,
+        resolution + resolution / 2,
+        -resolution / 2,
+        resolution + resolution / 2,
+        resolution + resolution / 2,
+        -resolution / 2,
+        resolution + resolution / 2,
+      );
+
+      p.image(noiseBuffer, 0, 0, canvasBounds.width, canvasBounds.height);
+    },
+  );
 
   return engine;
 }

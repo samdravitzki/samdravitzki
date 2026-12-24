@@ -2,18 +2,14 @@ import p5 from "p5";
 import {
   dufus,
   Bounds,
-  Position,
-  Label,
-  Vector,
-  tag,
 } from "@dravitzki/dufus-engine";
 import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
-import { p5Part, ShapeStyle, Square } from "@dravitzki/dufus-engine/parts/p5";
-import { batch } from "../../lib/batch/batch";
-import { grid } from "../../lib/grid/grid";
-import { loop } from "../../lib/loop/loop";
+import {
+  p5Part,
+} from "@dravitzki/dufus-engine/parts/p5";
 import { stateTweaker } from "../../lib/parts/state-tweaker/stateTweaker";
-import { pnoise } from "../../lib/pnoise/pnoise";
+import vert from "./shader/shader.vert?raw";
+import frag from "./shader/shader.frag?raw";
 
 const DEFAULT_PERLIN_FREQUENCY = 10;
 const DEFAULT_PERLIN_AMPLITUDE = 1;
@@ -23,123 +19,130 @@ export default function noise2(parent: HTMLElement) {
     .event("setup")
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
+    .state("perlin:resolution", 100)
     .state("perlin:frequency", DEFAULT_PERLIN_FREQUENCY)
     .state("perlin:amplitude", DEFAULT_PERLIN_AMPLITUDE)
     .state("perlin:x-offset", 0)
     .state("perlin:y-offset", 0)
     .build();
 
-  engine.part(
-    p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }),
-  );
+  engine.part(p5Part(parent, { size: [500, 500], background: "#000", clearFrame: false }));
   engine.part(inspector());
-  engine.part(
-    stateTweaker({
-      title: "Perlin Noise",
-      bindings: [
-        {
-          key: "perlin:frequency",
-          params: {
-            min: 0.01,
-            max: 30,
-          },
-        },
-        {
-          key: "perlin:amplitude",
-          params: {
-            min: 1,
-            max: 25,
-          },
-        },
-        {
-          key: "perlin:x-offset",
-        },
-        {
-          key: "perlin:y-offset",
-        },
-      ],
-    }),
-  );
-
-  const SingleFrameLifeTime = tag("single-frame-lifetime");
-  engine.system(
-    "clear-expired-entities",
-    engine.trigger.on("update"),
-    (world) => {
-      for (const [entityId] of world.query([
-        "entity-id",
-        SingleFrameLifeTime,
-      ])) {
-        world.removeEntity(entityId);
+  engine.part(stateTweaker({
+    title: 'Perlin Noise',
+    bindings: [{
+      key: 'perlin:frequency',
+      params: {
+        min: 0.01,
+        max: 30,
+      }
+    }, {
+      key: 'perlin:amplitude',
+      params: {
+        min: 1,
+        max: 25,
       }
     },
-  );
-
-  const gridSize = 100;
-  const countX = gridSize;
-  const countY = gridSize;
-
-  const gridIterator = loop(batch(grid(countX, countY), 100));
+    {
+      key: 'perlin:x-offset'
+    }, {
+      key: 'perlin:y-offset'
+    }, {
+      key: 'perlin:resolution',
+      params: {
+        min: 1,
+        max: 500,
+        step: 1,
+      }
+    }]
+  }));
 
   engine.system(
-    "render-noise",
-    engine.trigger.on("update"),
+    'noise-renderer-setup',
+    engine.trigger.on('setup'),
+    (world, resources, state) => {
+      const p = resources.get<p5>("p5");
+
+      p.noSmooth()
+
+      const noiseShader = p.createShader(vert, frag);
+
+      const resolution = state['perlin:resolution'].value;
+
+      const noiseBuffer = p.createGraphics(
+        resolution,
+        resolution,
+        p.WEBGL,
+      );
+
+      noiseBuffer.pixelDensity(1);
+
+      resources.set("noise-shader", noiseShader);
+      resources.set("noise-buffer", noiseBuffer);
+    }
+  );
+
+  engine.system(
+    'update-res',
+    engine.trigger.on('update'),
+    (world, resources, state) => {
+      const noiseBuffer = resources.get<p5.Graphics>("noise-buffer");
+
+      const resolution = state['perlin:resolution'].value;
+
+      if (resolution !== noiseBuffer.width || resolution !== noiseBuffer.height) {
+        noiseBuffer.resizeCanvas(resolution, resolution);
+      }
+    }
+  )
+
+
+  engine.system(
+    "noise-renderer",
+    engine.trigger.on("after-update"),
     (world, resources, state) => {
       const p = resources.get<p5>("p5");
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
-
+      const resolution = state['perlin:resolution'].value;
       const frequency = state["perlin:frequency"].value;
       const amplitude = state["perlin:amplitude"].value;
       const xOffset = state["perlin:x-offset"].value;
       const yOffset = state["perlin:y-offset"].value;
-      const sizeX = canvasBounds.width / countX;
-      const sizeY = canvasBounds.height / countY;
 
-      const nextItems = gridIterator.next().value;
-      if (!nextItems) return;
+      const noiseBuffer = resources.get<p5.Graphics>("noise-buffer");
+      const noiseShader = resources.get<p5.Shader>("noise-shader");
 
-      for (const [x, y] of nextItems) {
-        const uv = Vector.create(x / countX, y / countY);
+      noiseBuffer.shader(noiseShader);
 
-        const offset = Vector.create(xOffset, yOffset);
+      noiseShader.setUniform("u_resolution", [resolution, resolution]);
+      noiseShader.setUniform("u_frequency", frequency);
+      noiseShader.setUniform("u_amplitude", amplitude);
+      noiseShader.setUniform("u_offset", [xOffset, yOffset]);
 
-        let noiseSample = pnoise(uv.scale(frequency).plus(offset));
-        if (noiseSample <= -1) {
-          console.log(noiseSample);
-        }
+      noiseBuffer.background(0, 0);
+      noiseBuffer.noStroke();
 
-        // switch from -1 to 1 -> 0 to 1
-        noiseSample = (noiseSample + 1) * 0.5;
+      noiseBuffer.quad(
+        -resolution / 2,
+        -resolution / 2,
+        resolution + resolution / 2,
+        -resolution / 2,
+        resolution + resolution / 2,
+        resolution + resolution / 2,
+        -resolution / 2,
+        resolution + resolution / 2,
+      );
 
-        // apply amplitude
-        noiseSample *= amplitude;
 
-        world.spit(
-          Position({
-            position: Vector.create(
-              x * sizeX + sizeX / 2,
-              y * sizeY + sizeY / 2,
-            ),
-          }),
-          Square({
-            width: sizeX,
-            height: sizeY,
-          }),
-          Label({
-            text: "sample",
-          }),
-          ShapeStyle({
-            fill: [
-              noiseSample * 36 + 100,
-              noiseSample * 50 + 50,
-              noiseSample * 50 + 10,
-            ],
-          }),
-          SingleFrameLifeTime(),
-        );
-      }
-    },
-  );
+      p.image(
+        noiseBuffer,
+        0,
+        0,
+        canvasBounds.width,
+        canvasBounds.height
+      )
+    }
+  )
 
   return engine;
 }
