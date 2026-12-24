@@ -11,6 +11,7 @@ float random(float x) {
 }
 
 // from https://thebookofshaders.com/10/
+// outputs random number between 0 and 1
 float random(vec2 x) {
     float y = fract(sin(dot(x, vec2(12.9898, 78.233))) * 50932.02193023);
     return y;
