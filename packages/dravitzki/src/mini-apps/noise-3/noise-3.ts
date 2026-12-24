@@ -127,7 +127,6 @@ export default function noise3(parent: HTMLElement) {
     "render-noise",
     engine.trigger.on("update"),
     (world, resources, state) => {
-      const p = resources.get<p5>("p5");
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
       const octaves = state["fbm:octaves"].value;
