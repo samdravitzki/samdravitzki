@@ -12,7 +12,9 @@ type Bundle = {
 };
 
 /**
- * Component data used to create each component associated with an enitity
+ * A convinience factory used to make creating bundles easier
+ *
+ * Here 'bundle' is the verb, while the type 'Bundle' is the noun
  */
 export function bundle(componentInfo: Component[]): Bundle {
   const components = componentInfo.map<Component>((info) => {
