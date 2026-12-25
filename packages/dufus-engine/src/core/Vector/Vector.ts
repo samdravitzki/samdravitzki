@@ -1,3 +1,8 @@
+export type VectorShape = {
+  x: number;
+  y: number;
+};
+
 /**
  * Describes a point in two-dimentional space
  */
@@ -10,7 +15,21 @@ export default class Vector {
     this.y = y;
   }
 
-  static create(x: number, y: number) {
+  static create(vectorShape: VectorShape): Vector;
+  static create(x: number, y: number): Vector;
+  static create(x: number): Vector;
+  static create(xOrVectorShape: number | VectorShape, y?: number) {
+    if (typeof xOrVectorShape === "object") {
+      const vectorShape = xOrVectorShape;
+      return new Vector(vectorShape.x, vectorShape.y);
+    }
+
+    const x = xOrVectorShape;
+
+    if (y === undefined) {
+      return new Vector(x, x);
+    }
+
     return new Vector(x, y);
   }
 

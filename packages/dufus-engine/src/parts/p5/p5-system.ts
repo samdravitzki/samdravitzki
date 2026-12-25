@@ -17,7 +17,8 @@ export type KeypressEvent = {
 
 export type ClickEventPayload = {
   type: "press" | "release";
-  position: MousePosition;
+  position: MousePosition; // position within the canvas
+  clientPosition: MousePosition; // position within the viewport
   button: number; // 0 = left click, 1 = middle click, 2 = right click
 };
 
@@ -46,26 +47,41 @@ export type CreateP5SystemOptions = {
   background?: [number, number, number] | string;
   hideCursor?: boolean;
   clearFrame?: boolean;
-}
+};
 
 const createp5SystemOptionDefaults: Required<CreateP5SystemOptions> = {
   size: [500, 500],
   background: [240, 90, 60],
   hideCursor: false,
   clearFrame: true,
+};
+
+// Based on https://github.com/processing/p5.js/blob/05375dd40876692195b4dbf3fe2f6eea6508b733/src/events/pointer.js#L868
+function getMousePositionInCanvas(
+  canvas: HTMLCanvasElement,
+  clientPosition: MousePosition,
+): MousePosition {
+  const sx = canvas.scrollWidth / canvas.width;
+  const sy = canvas.scrollHeight / canvas.height;
+
+  const canvasRect = canvas.getBoundingClientRect();
+
+  const x = (clientPosition.x - canvasRect.left) / sx;
+  const y = (clientPosition.y - canvasRect.top) / sy;
+
+  return { x, y };
 }
+
+const defaultMousePosition = { x: 0, y: 0 };
 
 function createP5System(
   parent: HTMLElement,
   options: CreateP5SystemOptions = {},
 ) {
-
-  const {
-    size,
-    background,
-    hideCursor,
-    clearFrame,
-  } = { ...createp5SystemOptionDefaults, ...options };
+  const { size, background, hideCursor, clearFrame } = {
+    ...createp5SystemOptionDefaults,
+    ...options,
+  };
 
   return function p5System(
     world: World,
@@ -78,11 +94,13 @@ function createP5System(
       Vector.create(...size),
     );
 
+    let renderer: p5.Renderer | null = null;
+
     const p5Instance = new p5((sketch) => {
       const p = sketch;
       p.setup = () => {
         resources.set("p5", p);
-        p.createCanvas(canvasBounds.width, canvasBounds.height);
+        renderer = p.createCanvas(canvasBounds.width, canvasBounds.height);
         p.colorMode(p.HSB, 360, 100, 100, 100);
         p.noStroke();
         p.pixelDensity(1);
@@ -150,9 +168,17 @@ function createP5System(
       p.mousePressed = (event) => {
         if (!event) return;
 
+        const clientPos = { x: event.x, y: event.y };
+
+        const canvas = renderer?.elt;
+        const pos = canvas
+          ? getMousePositionInCanvas(canvas, clientPos)
+          : defaultMousePosition;
+
         const payload: ClickEventPayload = {
           type: "press",
-          position: { x: event.x, y: event.y },
+          clientPosition: clientPos,
+          position: pos,
           button: event.button,
         };
 
@@ -163,9 +189,16 @@ function createP5System(
       p.mouseReleased = (event) => {
         if (!event) return;
 
+        const clientPos = { x: event.x, y: event.y };
+        const canvas = renderer?.elt;
+        const pos = canvas
+          ? getMousePositionInCanvas(canvas, clientPos)
+          : defaultMousePosition;
+
         const payload: ClickEventPayload = {
           type: "release",
-          position: { x: event.x, y: event.y },
+          clientPosition: clientPos,
+          position: pos,
           button: event.button,
         };
 

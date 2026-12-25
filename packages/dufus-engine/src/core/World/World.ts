@@ -1,3 +1,4 @@
+import { ChildOf, getDecendants } from "../../components";
 import Bundle from "../Bundle/Bundle";
 import Component, {
   ComponentSpec,
@@ -72,12 +73,18 @@ export default class World {
    * spit = spawn or instantiate. Why? just a bit of fun tbh
    * @param components
    */
+  spit(bundle: Bundle): Entity;
   spit(components: Component[]): Entity;
   spit(...args: Component[]): Entity;
   spit(...args: any[]) {
+    if (typeof args[0] === "object" && "components" in args[0]) {
+      const bundle: Bundle = args[0];
+      return this.addBundle(bundle);
+    }
+
     const entity = this.createEntity();
 
-    const components = Array.isArray(args[0]) ? args[0] : args;
+    const components: Component[] = Array.isArray(args[0]) ? args[0] : args;
 
     components.forEach((component) => {
       entity.addComponent(component);
@@ -93,6 +100,17 @@ export default class World {
       entity.addComponent(component);
     });
 
+    if (bundle.children) {
+      bundle.children.forEach((child) => {
+        child.components.push(
+          ChildOf({
+            parentId: entity.id,
+          }),
+        );
+        this.addBundle(child);
+      });
+    }
+
     return entity;
   }
 
@@ -105,6 +123,10 @@ export default class World {
 
     if (!entityExists) {
       throw new Error(`Entity with id ${entityId} does not exist`);
+    }
+
+    for (const dencendentId of getDecendants(this, entityId)) {
+      this.removeEntity(dencendentId);
     }
 
     this._entities.delete(entityId);

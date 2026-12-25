@@ -1,0 +1,2 @@
+### Click n drag input
+Want a more fun way to interact with these demos rather than just dragging sliders in a debug panel. Most of the fields are changed by clicking and dragging a value, so the idea is to create a input that allows you to click and drag anywhere in the canvas to change a value (or maybe multiple).

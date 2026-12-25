@@ -9,6 +9,7 @@ import Component from "../Component/Component";
  */
 type Bundle = {
   components: Component[];
+  children?: Bundle[];
 };
 
 /**
@@ -21,7 +22,9 @@ export function bundle(componentInfo: Component[]): Bundle {
     return info;
   });
 
-  return { components };
+  const bun: Bundle = { components };
+
+  return bun;
 }
 
 export default Bundle;

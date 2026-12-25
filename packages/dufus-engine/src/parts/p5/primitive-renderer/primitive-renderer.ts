@@ -3,7 +3,7 @@ import World from "../../../core/World/World";
 import { Color, ShapeStyle } from "./ShapeStyle";
 import { Circle, Line, Polygon, Square, Typography } from "../shape-components";
 import { ResourcePool } from "../../../core/Engine/ResourcePool";
-import { ChildOf, getAncestors, Position, Rotation, Scale } from "../../../components";
+import { getAncestors, Position, Rotation, Scale } from "../../../components";
 import Vector from "../../../core/Vector/Vector";
 import Matrix3x3 from "../../../core/Matrix3x3/Matrix3x3";
 
@@ -14,8 +14,8 @@ function toP5Color(p: p5, color: string | number[]) {
   return p.color(color);
 }
 
-function drawCircle(p: p5, position: Vector, radius: number) {
-  p.circle(position.x, position.y, radius * 2);
+function drawCircle(p: p5, radius: number) {
+  p.circle(0, 0, radius * 2);
 }
 
 function drawLine(
@@ -23,12 +23,7 @@ function drawLine(
   start: { x: number; y: number },
   end: { x: number; y: number },
 ) {
-  p.line(
-    start.x,
-    start.y,
-    end.x,
-    end.y,
-  );
+  p.line(start.x, start.y, end.x, end.y);
 }
 
 function drawSquare(
@@ -109,14 +104,17 @@ function applyPrimitiveStyle(
   }
 }
 
-
 function getModelMatrix(world: World, entityId: string) {
   const entity = world.entity(entityId);
   const posComp = entity.getComponent(Position);
   const rotComp = entity.getComponent(Rotation);
 
-  const pos = posComp?.componentData.position ? posComp.componentData.position : Vector.create(0, 0);
-  const rot = rotComp?.componentData.rotation ? rotComp.componentData.rotation : 0;
+  const pos = posComp?.componentData.position
+    ? posComp.componentData.position
+    : Vector.create(0, 0);
+  const rot = rotComp?.componentData.rotation
+    ? rotComp.componentData.rotation
+    : 0;
 
   const posMatrix = Matrix3x3.fromTranslation(pos);
   const rotMatrix = Matrix3x3.fromRotation(rot);
@@ -125,9 +123,7 @@ function getModelMatrix(world: World, entityId: string) {
   return modelMatrix;
 }
 
-
 function getWorldMatrix(world: World, entityId: string) {
-
   const modelMatrix = getModelMatrix(world, entityId);
 
   const worldMatrix = [...getAncestors(world, entityId)].reduce((m, id) => {
@@ -136,9 +132,7 @@ function getWorldMatrix(world: World, entityId: string) {
   }, modelMatrix);
 
   return worldMatrix;
-
 }
-
 
 function primitiveRendererSystem(world: World, resources: ResourcePool) {
   const p = resources.get<p5>("p5");
@@ -155,7 +149,7 @@ function primitiveRendererSystem(world: World, resources: ResourcePool) {
 
     const mat = worldMatrix.value;
 
-    // p5 requires all but final row of the 2d matrix for applyMatrix. 
+    // p5 requires all but final row of the 2d matrix for applyMatrix.
     // Every third item of the worldMatrix is skipped because glMatrix stores the values as a single array in a column major format.
     // prettier-ignore
     p.applyMatrix(
@@ -178,12 +172,7 @@ function primitiveRendererSystem(world: World, resources: ResourcePool) {
         height *= scale.componentData.y;
       }
 
-      drawSquare(
-        p,
-        width,
-        height,
-        square.componentData.borderRadius,
-      );
+      drawSquare(p, width, height, square.componentData.borderRadius);
     }
 
     const line = entity.getComponent(Line);
@@ -212,7 +201,7 @@ function primitiveRendererSystem(world: World, resources: ResourcePool) {
         radius *= scale.componentData.x; // Assuming uniform scaling for the circle
       }
 
-      drawCircle(p, Vector.create(0, 0), radius);
+      drawCircle(p, radius);
     }
 
     const text = entity.getComponent(Typography);
