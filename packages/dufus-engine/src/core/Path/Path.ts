@@ -1,4 +1,4 @@
-import bundle from "../Bundle/bundle";
+import { bundle } from "../Bundle/Bundle";
 import Vector from "../Vector/Vector";
 import World from "../World/World";
 import { ShapeStyle } from "../../parts/p5/primitive-renderer/ShapeStyle";
