@@ -6,7 +6,7 @@ import {
   Bounds,
   Vector,
   Position,
-  createBundle,
+  bundle,
   tag,
   Part,
 } from "@dravitzki/dufus-engine";
@@ -41,7 +41,7 @@ function setupGearText(
       });
 
       world.addBundle(
-        createBundle([
+        bundle([
           tag("gear-text")(),
           tag(`gear-text-${node.name}`)(),
           text,

@@ -3,7 +3,7 @@ import {
   World,
   ResourcePool,
   Bounds,
-  createBundle,
+  bundle,
   Position,
   Label,
 } from "@dravitzki/dufus-engine";
@@ -31,7 +31,7 @@ export default function {{camelCase name}}(parent: HTMLElement) {
     (world, resources) => {
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
-      const text = createBundle([
+      const text = bundle([
         Position({
           position: canvasBounds.center.center,
         }),
@@ -53,7 +53,7 @@ export default function {{camelCase name}}(parent: HTMLElement) {
 
       const borderInset = 50;
 
-      const border = createBundle([
+      const border = bundle([
         Position({
           position: canvasBounds.center.center,
         }),

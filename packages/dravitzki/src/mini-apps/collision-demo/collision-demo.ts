@@ -9,7 +9,7 @@ import {
   Bounds,
   Vector,
   Position,
-  createBundle,
+  bundle,
 } from "@dravitzki/dufus-engine";
 
 import boundary from "./prefabs/boundary";
@@ -32,7 +32,7 @@ export const Velocity = component<Vector>({ name: "velocity" });
 export const Speed = component<number>({ name: "speed" });
 
 function ball(position: Vector, radius: number) {
-  const ball = createBundle([
+  const ball = bundle([
     ballTag(),
     Position({
       position: position,
@@ -71,7 +71,9 @@ export default function collisionDemo(parent: HTMLElement) {
     .event<"collision", CollisionContactEvent>("collision")
     .build();
 
-  engine.part(p5Part(parent, { size: [500, 500], background: pallete.background }));
+  engine.part(
+    p5Part(parent, { size: [500, 500], background: pallete.background }),
+  );
   engine.part(inspector());
 
   engine.part(

@@ -1,6 +1,6 @@
 import {
   Vector,
-  createBundle,
+  bundle,
   Position,
   Label,
   Bundle,
@@ -10,7 +10,7 @@ import { Square, ShapeStyle } from "@dravitzki/dufus-engine/parts/p5";
 function boundary(position: Vector, width: number, height: number): Bundle[] {
   const borderInset = 50;
 
-  const border = createBundle([
+  const border = bundle([
     Position({
       position: position,
     }),
@@ -27,7 +27,7 @@ function boundary(position: Vector, width: number, height: number): Bundle[] {
     }),
   ]);
 
-  const outerBorder = createBundle([
+  const outerBorder = bundle([
     Position({
       position: position,
     }),

@@ -1,12 +1,12 @@
 import { Collider } from "@dravitzki/dufus-engine/parts/collisions";
 import { Circle, ShapeStyle } from "@dravitzki/dufus-engine/parts/p5";
 import { Speed, Velocity } from "../components";
-import { tag, Vector, createBundle, Position } from "@dravitzki/dufus-engine";
+import { tag, Vector, bundle, Position } from "@dravitzki/dufus-engine";
 
 const ballTag = tag("ball");
 
 function createBall(position: Vector) {
-  return createBundle([
+  return bundle([
     ballTag(),
     Circle({
       radius: 5,

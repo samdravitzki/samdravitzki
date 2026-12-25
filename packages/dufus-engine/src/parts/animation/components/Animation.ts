@@ -1,6 +1,6 @@
 import { Label } from "../../..";
 import {
-  createBundle,
+  bundle,
   Component,
   component,
   ComponentToken,
@@ -128,7 +128,7 @@ export function animate<T extends ComponentToken<unknown>>(
     components.push(animationNameTag());
   }
 
-  return createBundle(components);
+  return bundle(components);
 }
 
 export default Animation;

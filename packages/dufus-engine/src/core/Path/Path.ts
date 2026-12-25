@@ -1,4 +1,4 @@
-import createBundle from "../Bundle/createBundle";
+import bundle from "../Bundle/bundle";
 import Vector from "../Vector/Vector";
 import World from "../World/World";
 import { ShapeStyle } from "../../parts/p5/primitive-renderer/ShapeStyle";
@@ -30,7 +30,7 @@ export function drawDebugPath(
 ) {
   for (const edge of path.edges()) {
     world.addBundle(
-      createBundle([
+      bundle([
         Position({
           position: position,
         }),

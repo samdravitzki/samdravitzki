@@ -9,7 +9,7 @@ import {
   Bounds,
   Vector,
   Position,
-  createBundle,
+  bundle,
 } from "@dravitzki/dufus-engine";
 
 import boundary from "./prefabs/boundary";
@@ -51,16 +51,16 @@ function movingObject(
   const collider =
     colliderType === "aabb"
       ? Collider({
-        type: "aabb",
-        width: radius,
-        height: radius,
-      })
+          type: "aabb",
+          width: radius,
+          height: radius,
+        })
       : Collider({
-        type: "circle",
-        radius: radius,
-      });
+          type: "circle",
+          radius: radius,
+        });
 
-  const movingObject = createBundle([
+  const movingObject = bundle([
     movingObjectTag(),
     Position({
       position: position,
@@ -87,16 +87,16 @@ function stationaryObject(
   const collider =
     colliderType === "aabb"
       ? Collider({
-        type: "aabb",
-        width: radius,
-        height: radius,
-      })
+          type: "aabb",
+          width: radius,
+          height: radius,
+        })
       : Collider({
-        type: "circle",
-        radius: radius,
-      });
+          type: "circle",
+          radius: radius,
+        });
 
-  return createBundle([
+  return bundle([
     Position({
       position: position,
     }),
@@ -140,7 +140,9 @@ export default function collisionDemo3(parent: HTMLElement) {
     .event<"collision", CollisionContactEvent>("collision")
     .build();
 
-  engine.part(p5Part(parent, { size: [500, 500], background: pallete.background }));
+  engine.part(
+    p5Part(parent, { size: [500, 500], background: pallete.background }),
+  );
   engine.part(inspector());
   engine.part(
     collisions({
@@ -255,7 +257,7 @@ export default function collisionDemo3(parent: HTMLElement) {
       // dot at collision point
       if (contact.type === "enter") {
         world.addBundle(
-          createBundle([
+          bundle([
             fadedTag(),
             Position({
               position: staticObjectPosition.position.plus(
@@ -270,7 +272,7 @@ export default function collisionDemo3(parent: HTMLElement) {
         );
       }
       world.addBundle(
-        createBundle([
+        bundle([
           fadedTag(),
           Position({
             position: movingObjectPosition!.position.plus(

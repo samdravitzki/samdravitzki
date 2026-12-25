@@ -3,7 +3,7 @@ import {
   World,
   ResourcePool,
   Bounds,
-  createBundle,
+  bundle,
   Position,
   Label,
   Vector,
@@ -27,7 +27,7 @@ import { pathEdge, pathNode } from "./prefabs/path";
  */
 
 function label(text: string, position: Vector) {
-  return createBundle([
+  return bundle([
     Position({
       position: position,
     }),

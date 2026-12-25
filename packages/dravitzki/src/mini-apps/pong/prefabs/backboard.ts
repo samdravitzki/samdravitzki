@@ -1,7 +1,7 @@
 import { Collider } from "@dravitzki/dufus-engine/parts/collisions";
 import { Square, ShapeStyle } from "@dravitzki/dufus-engine/parts/p5";
 import { BackboardOwner } from "../components";
-import { Vector, createBundle, Position } from "@dravitzki/dufus-engine";
+import { Vector, bundle, Position } from "@dravitzki/dufus-engine";
 
 function createBackboard(
   position: Vector,
@@ -9,7 +9,7 @@ function createBackboard(
   height: number,
   owner: "player" | "ai",
 ) {
-  return createBundle([
+  return bundle([
     Square({
       width,
       height,

@@ -7,7 +7,7 @@ import {
   Bounds,
   Vector,
   Position,
-  createBundle,
+  bundle,
   State,
   Component,
 } from "@dravitzki/dufus-engine";
@@ -65,7 +65,7 @@ function hideGameMenu(_world: World, resources: ResourcePool) {
 
 function endConditionSystem(
   _world: World,
-  { },
+  {},
   state: { score: State<Score>; "app-state": State<ApplicationState> },
 ) {
   const [playerScore, aiScore] = state.score.value;
@@ -323,7 +323,7 @@ function aiPaddleSystem(world: World, resources: ResourcePool) {
         0,
         (targetPosition.componentData.position.y -
           position.componentData.position.y) *
-        speed.componentData,
+          speed.componentData,
       ),
     );
 
@@ -428,7 +428,7 @@ function ballTrajectorySystem(
       );
     }
 
-    world.addBundle(createBundle(trajectoryLineComponents));
+    world.addBundle(bundle(trajectoryLineComponents));
 
     const hitEntity = world.entity(hit.entityId);
 
@@ -476,7 +476,7 @@ function setupSceneSystem(world: World, resources: ResourcePool) {
     walllThickness,
   );
 
-  const centerLineBundle = createBundle([
+  const centerLineBundle = bundle([
     Line({
       start: new Vector(0, -canvasBounds.center.center.y),
       end: new Vector(0, canvasBounds.center.center.y),
@@ -525,7 +525,7 @@ function setupSceneSystem(world: World, resources: ResourcePool) {
   );
 
   // The position the ai paddle is aiming to end up in
-  const aiPaddleTarget = createBundle([
+  const aiPaddleTarget = bundle([
     tag("ai-paddle-target")(),
     Position({
       position: new Vector(0, 0),

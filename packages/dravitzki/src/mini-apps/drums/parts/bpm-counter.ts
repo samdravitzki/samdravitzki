@@ -3,7 +3,7 @@ import {
   World,
   ResourcePool,
   Bounds,
-  createBundle,
+  bundle,
   Position,
   Vector,
   State,
@@ -30,7 +30,7 @@ const bpmCounterPart: Part<
 > = ({ registerSystem, triggerBuilder }) => {
   function setupBpmText(world: World, resources: ResourcePool) {
     const canvasBounds = resources.get<Bounds>("canvas-bounds");
-    const bpmBundle = createBundle([
+    const bpmBundle = bundle([
       bpmTextTag(),
       Position({
         position: canvasBounds.top.left.plus(Vector.create(10, 30)),
@@ -45,7 +45,7 @@ const bpmCounterPart: Part<
       }),
     ]);
 
-    const genreBundle = createBundle([
+    const genreBundle = bundle([
       genreTextTag(),
       Position({
         position: canvasBounds.top.left.plus(Vector.create(10, 50)),

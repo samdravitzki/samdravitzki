@@ -6,7 +6,7 @@ import {
   Vector,
   Position,
   component,
-  createBundle,
+  bundle,
   Label,
   Rotation,
 } from "@dravitzki/dufus-engine";
@@ -16,7 +16,7 @@ import { pathEdge, pathNode } from "../coin-game/prefabs/path";
 
 export function thing(position: Vector, size: number) {
   // TODO: rename bundles to prefabs, that you add to the world by calling world.add(prefab)
-  return createBundle([
+  return bundle([
     Position({
       position: position,
     }),
@@ -97,7 +97,7 @@ function setupPath(world: World, resources: ResourcePool) {
   }
 
   world.addBundle(
-    createBundle([
+    bundle([
       ...thing(startingPoint, 20).components,
       Velocity(Vector.create(0, 0.5)),
       AngularVelocity(2),

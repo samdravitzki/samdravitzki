@@ -4,7 +4,7 @@ import {
   World,
   ResourcePool,
   Bounds,
-  createBundle,
+  bundle,
   tag,
   Vector,
   dufus,
@@ -34,7 +34,7 @@ function placeRandomDots(world: World, resources: ResourcePool) {
 
   for (const dot of dots) {
     world.addBundle(
-      createBundle([
+      bundle([
         Circle({
           radius: 5,
         }),
@@ -57,7 +57,7 @@ const DOT_WIDTH = 2;
 const poissonDotTag = tag("poisson-dot");
 
 function createPoissonDot(dot: Vector) {
-  return createBundle([
+  return bundle([
     poissonDotTag(),
     Position({
       position: dot,
@@ -95,7 +95,9 @@ export default function poissonDiscSamplingDemoApp(parent: HTMLElement) {
     .event("after-update")
     .build();
 
-  engine.part(p5Part(parent, { size: [500, 500], background: pallete.background }));
+  engine.part(
+    p5Part(parent, { size: [500, 500], background: pallete.background }),
+  );
   engine.part(inspector());
 
   engine.system(
@@ -193,8 +195,8 @@ export default function poissonDiscSamplingDemoApp(parent: HTMLElement) {
 
       type BindableState = {
         [K in keyof typeof state]: (typeof state)[K] extends State<infer U>
-        ? U
-        : never;
+          ? U
+          : never;
       };
 
       const bindableState = Object.fromEntries(

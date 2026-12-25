@@ -1,6 +1,6 @@
 import {
   World,
-  createBundle,
+  bundle,
   Position,
   Vector,
   tag,
@@ -71,7 +71,7 @@ const square = [
 
 function sdfShapes(world: World) {
   world.addBundle(
-    createBundle([
+    bundle([
       ...square,
       Position({
         position: Vector.create(200, 200),
@@ -79,7 +79,7 @@ function sdfShapes(world: World) {
     ]),
   );
   world.addBundle(
-    createBundle([
+    bundle([
       ...circle,
       Position({
         position: Vector.create(300, 300),
@@ -112,7 +112,13 @@ export default function sdf(parent: HTMLElement) {
     .event<"collision", CollisionContactEvent>("collision")
     .build();
 
-  engine.part(p5Part(parent, { size: [500, 500], background: [0, 0, 14], hideCursor: true }));
+  engine.part(
+    p5Part(parent, {
+      size: [500, 500],
+      background: [0, 0, 14],
+      hideCursor: true,
+    }),
+  );
   engine.part(collisions());
   engine.part(sdfRendererPart());
   engine.part(inspector());
@@ -125,7 +131,7 @@ export default function sdf(parent: HTMLElement) {
   });
 
   engine.system("setup-cursor", engine.trigger.on("setup"), (world) => {
-    const cursorCollider = createBundle([
+    const cursorCollider = bundle([
       Cursor(),
       ShapeStyle({
         stroke: "#ffffff",

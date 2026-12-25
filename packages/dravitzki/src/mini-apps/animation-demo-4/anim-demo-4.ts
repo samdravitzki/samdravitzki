@@ -2,7 +2,7 @@ import p5 from "p5";
 import {
   dufus,
   Bounds,
-  createBundle,
+  bundle,
   Position,
   Label,
   Vector,
@@ -40,7 +40,7 @@ export default function animationDemo4(parent: HTMLElement) {
     (world, resources) => {
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
-      const track = createBundle([
+      const track = bundle([
         Position({
           position: canvasBounds.center.center,
         }),
@@ -58,7 +58,7 @@ export default function animationDemo4(parent: HTMLElement) {
 
       world.addBundle(track);
 
-      const orbitingBall = createBundle([
+      const orbitingBall = bundle([
         Position({
           position: canvasBounds.center.center.plus(Vector.create(0, -radius)),
         }),
@@ -223,33 +223,33 @@ export default function animationDemo4(parent: HTMLElement) {
                   vertices:
                     Math.abs(dir.x) === 1
                       ? [
-                        Vector.create(0, -stretchHeight),
-                        Vector.create(0, -stretchHeight),
-                        Vector.create(0, stretchHeight),
-                        Vector.create(0, stretchHeight),
-                      ]
+                          Vector.create(0, -stretchHeight),
+                          Vector.create(0, -stretchHeight),
+                          Vector.create(0, stretchHeight),
+                          Vector.create(0, stretchHeight),
+                        ]
                       : [
-                        Vector.create(-stretchHeight, 0),
-                        Vector.create(-stretchHeight, 0),
-                        Vector.create(stretchHeight, 0),
-                        Vector.create(stretchHeight, 0),
-                      ],
+                          Vector.create(-stretchHeight, 0),
+                          Vector.create(-stretchHeight, 0),
+                          Vector.create(stretchHeight, 0),
+                          Vector.create(stretchHeight, 0),
+                        ],
                 },
                 to: {
                   vertices:
                     Math.abs(dir.x) === 1
                       ? [
-                        Vector.create(0, -stretchHeight),
-                        Vector.create(radius * dir.x, -stretchHeight),
-                        Vector.create(radius * dir.x, stretchHeight),
-                        Vector.create(0, stretchHeight),
-                      ]
+                          Vector.create(0, -stretchHeight),
+                          Vector.create(radius * dir.x, -stretchHeight),
+                          Vector.create(radius * dir.x, stretchHeight),
+                          Vector.create(0, stretchHeight),
+                        ]
                       : [
-                        Vector.create(-stretchHeight, 0),
-                        Vector.create(-stretchHeight, radius * dir.y),
-                        Vector.create(stretchHeight, radius * dir.y),
-                        Vector.create(stretchHeight, 0),
-                      ],
+                          Vector.create(-stretchHeight, 0),
+                          Vector.create(-stretchHeight, radius * dir.y),
+                          Vector.create(stretchHeight, radius * dir.y),
+                          Vector.create(stretchHeight, 0),
+                        ],
                 },
                 easing: "easeInOutCubic",
               },
@@ -258,17 +258,17 @@ export default function animationDemo4(parent: HTMLElement) {
                   vertices:
                     Math.abs(dir.x) === 1
                       ? [
-                        Vector.create(radius * dir.x, -stretchHeight),
-                        Vector.create(radius * dir.x, -stretchHeight),
-                        Vector.create(radius * dir.x, stretchHeight),
-                        Vector.create(radius * dir.x, stretchHeight),
-                      ]
+                          Vector.create(radius * dir.x, -stretchHeight),
+                          Vector.create(radius * dir.x, -stretchHeight),
+                          Vector.create(radius * dir.x, stretchHeight),
+                          Vector.create(radius * dir.x, stretchHeight),
+                        ]
                       : [
-                        Vector.create(-stretchHeight, radius * dir.y),
-                        Vector.create(-stretchHeight, radius * dir.y),
-                        Vector.create(stretchHeight, radius * dir.y),
-                        Vector.create(stretchHeight, radius * dir.y),
-                      ],
+                          Vector.create(-stretchHeight, radius * dir.y),
+                          Vector.create(-stretchHeight, radius * dir.y),
+                          Vector.create(stretchHeight, radius * dir.y),
+                          Vector.create(stretchHeight, radius * dir.y),
+                        ],
                 },
                 easing: "easeInOutCubic",
               },

@@ -1,10 +1,4 @@
-import {
-  tag,
-  Bounds,
-  Vector,
-  createBundle,
-  Position,
-} from "@dravitzki/dufus-engine";
+import { tag, Bounds, Vector, bundle, Position } from "@dravitzki/dufus-engine";
 import randomInt from "../../lib/randomInt/randomInt";
 import { ShapeStyle, Typography } from "@dravitzki/dufus-engine/parts/p5";
 
@@ -19,7 +13,7 @@ export function createRandomlyPositionedTextBundle(
     randomInt(canvasBounds.max.y - canvasBounds.min.y) + canvasBounds.min.y,
   );
 
-  const textBundle = createBundle([
+  const textBundle = bundle([
     fadedTag(),
     Position({
       position,

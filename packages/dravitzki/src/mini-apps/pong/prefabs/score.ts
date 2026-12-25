@@ -1,4 +1,4 @@
-import { tag, Vector, createBundle, Position } from "@dravitzki/dufus-engine";
+import { tag, Vector, bundle, Position } from "@dravitzki/dufus-engine";
 import { ShapeStyle, Typography } from "@dravitzki/dufus-engine/parts/p5";
 
 export const playerScoreTag = tag("player-score");
@@ -9,7 +9,7 @@ function createScore(
   align: "left" | "right",
   type: "player-score" | "ai-score",
 ) {
-  return createBundle([
+  return bundle([
     type === "player-score" ? playerScoreTag() : aiScoreTag(),
     Position({
       position,

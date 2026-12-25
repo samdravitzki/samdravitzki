@@ -4,7 +4,7 @@ import {
   ResourcePool,
   Bounds,
   Position,
-  createBundle,
+  bundle,
   Label,
   tag,
   State,
@@ -63,7 +63,7 @@ function buildGate(world: World, resources: ResourcePool) {
       });
 
       world.addBundle(
-        createBundle([
+        bundle([
           edge,
           position,
           style,
@@ -85,18 +85,18 @@ function buildGate(world: World, resources: ResourcePool) {
     const circle =
       point.name === "pass"
         ? Circle({
-          radius: 3,
-        })
+            radius: 3,
+          })
         : Circle({
-          radius: 5,
-        });
+            radius: 5,
+          });
 
     const style = ShapeStyle({
       fill: point.name === "pass" ? [0, 0, 25] : [240, 60, 100],
     });
 
     world.addBundle(
-      createBundle([
+      bundle([
         circle,
         position,
         style,
@@ -109,7 +109,7 @@ function buildGate(world: World, resources: ResourcePool) {
 
   // Shift Lever
   world.addBundle(
-    createBundle([
+    bundle([
       Position({
         position: canvasBounds.center.center,
       }),

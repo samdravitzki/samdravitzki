@@ -5,7 +5,7 @@ import {
   Bounds,
   Vector,
   Position,
-  createBundle,
+  bundle,
 } from "@dravitzki/dufus-engine";
 import {
   animation,
@@ -94,7 +94,7 @@ export default function animationDemo(parent: HTMLElement) {
         animationData.to.position instanceof Vector
       ) {
         world.addBundle(
-          createBundle([
+          bundle([
             Position({
               position: new Vector(0, 0),
             }),
@@ -131,7 +131,7 @@ export default function animationDemo(parent: HTMLElement) {
           animationData.to.position instanceof Vector
         ) {
           world.addBundle(
-            createBundle([
+            bundle([
               tag(`animation-target-${i + 1}`)(),
               Position({
                 position: animationData.from.position.plus(

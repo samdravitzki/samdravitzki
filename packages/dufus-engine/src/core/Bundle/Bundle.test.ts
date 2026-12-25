@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import createBundle from "./createBundle";
+import { bundle } from "./Bundle";
 
 test("should return a bundle containing no components when no components are supplied", () => {
-  const result = createBundle([]);
+  const result = bundle([]);
 
   expect(result.components).toEqual([]);
 });
@@ -10,7 +10,7 @@ test("should return a bundle containing no components when no components are sup
 test("should return bundle containing component object when component info object is supplied", () => {
   const componentInfo = { name: "component-a", componentData: 12 };
 
-  const result = createBundle([componentInfo]);
+  const result = bundle([componentInfo]);
 
   expect(result.components.length).toEqual(1);
   expect(result.components[0].name).toEqual(componentInfo.name);

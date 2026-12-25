@@ -8,7 +8,7 @@ import {
   Bounds,
   Vector,
   Position,
-  createBundle,
+  bundle,
   Label,
 } from "@dravitzki/dufus-engine";
 import {
@@ -76,7 +76,7 @@ const testSquare = [
 
 function startingShapes(world: World) {
   world.addBundle(
-    createBundle([
+    bundle([
       ...testSquare,
       Position({
         position: Vector.create(200, 200),
@@ -84,7 +84,7 @@ function startingShapes(world: World) {
     ]),
   );
   world.addBundle(
-    createBundle([
+    bundle([
       ...testCircle,
       Position({
         position: Vector.create(300, 300),
@@ -108,7 +108,7 @@ Position({
 });
 
 function setupCursor(world: World) {
-  const cursorCollider = createBundle([
+  const cursorCollider = bundle([
     Cursor(),
     ShapeStyle({
       stroke: "#ffffff",
@@ -330,7 +330,13 @@ export default function cursorActions(parent: HTMLElement) {
     .build();
 
   engine.part(collisions());
-  engine.part(p5Part(parent, { size: [500, 500], background: [0, 0, 14], hideCursor: true }));
+  engine.part(
+    p5Part(parent, {
+      size: [500, 500],
+      background: [0, 0, 14],
+      hideCursor: true,
+    }),
+  );
   engine.part(inspector());
 
   engine.system(
@@ -359,7 +365,7 @@ export default function cursorActions(parent: HTMLElement) {
       styleButton(addCircleButton);
 
       addCircleButton.mousePressed(() => {
-        const newCircle = createBundle([
+        const newCircle = bundle([
           ...structuredClone(testCircle),
           Position({
             position: Vector.create(
@@ -382,7 +388,7 @@ export default function cursorActions(parent: HTMLElement) {
       addSquareButton.style("width", "150px");
 
       addSquareButton.mousePressed(() => {
-        const newSquare = createBundle([
+        const newSquare = bundle([
           ...structuredClone(testSquare),
           Position({
             position: Vector.create(

@@ -2,7 +2,7 @@ import p5 from "p5";
 import {
   dufus,
   Bounds,
-  createBundle,
+  bundle,
   Position,
   Label,
   Vector,
@@ -40,7 +40,7 @@ export default function animDemo2(parent: HTMLElement) {
       const canvasBounds = resources.get<Bounds>("canvas-bounds");
       const animationBounds = canvasBounds.shrink(50);
 
-      const track = createBundle([
+      const track = bundle([
         Position({
           position: canvasBounds.center.center,
         }),
@@ -88,7 +88,7 @@ export default function animDemo2(parent: HTMLElement) {
 
       const animationBounds = canvasBounds.shrink(50);
 
-      const polygon = createBundle([
+      const polygon = bundle([
         Polygon({
           vertices: verts,
         }),

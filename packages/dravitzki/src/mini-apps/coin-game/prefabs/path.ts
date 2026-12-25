@@ -1,7 +1,7 @@
-import { createBundle, Label, Position, Vector } from "@dravitzki/dufus-engine";
+import { bundle, Label, Position, Vector } from "@dravitzki/dufus-engine";
 import { Circle, Line, ShapeStyle } from "@dravitzki/dufus-engine/parts/p5";
 export function pathNode(position: Vector) {
-  return createBundle([
+  return bundle([
     Position({
       position: position,
     }),
@@ -20,7 +20,7 @@ export function pathNode(position: Vector) {
 export function pathEdge(start: Vector, end: Vector) {
   const midPoint = start.plus(end).scale(0.5);
 
-  return createBundle([
+  return bundle([
     Position({
       position: midPoint,
     }),
