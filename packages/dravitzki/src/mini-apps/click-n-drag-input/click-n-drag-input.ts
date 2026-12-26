@@ -4,7 +4,6 @@ import {
   Position,
   Label,
   Vector,
-  ChildOf,
   tag,
 } from "@dravitzki/dufus-engine";
 import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
@@ -14,8 +13,14 @@ import {
   MousePosition,
   p5Part,
   ShapeStyle,
-  Line,
+  Polygon,
 } from "@dravitzki/dufus-engine/parts/p5";
+import {
+  animate,
+  animation,
+  AnimationData,
+} from "@dravitzki/dufus-engine/parts/animation";
+import range from "../../lib/range/range";
 
 const targetTag = tag("target");
 const sourceTag = tag("source");
@@ -38,15 +43,51 @@ function sourcePrefab(pos: Vector) {
   return point;
 }
 
-function edgePrefab() {
+// Generate a series of verts between two points with sine transformation applied
+function sineVerts(
+  verts: number,
+  start: Vector,
+  end: Vector,
+  amplitude: number,
+  frequency: number,
+) {
+  const vertices = range(verts + 1).map((index) => {
+    const t = index / verts;
+
+    const vert = Vector.lerp(start, end, t);
+
+    if (index < verts + 1) {
+      let normal = start
+        .minus(end)
+        .normal()
+        .normalised()
+        .scale(Math.sin(t * frequency) * amplitude);
+
+      return vert.minus(normal);
+    }
+
+    return vert;
+  });
+  return vertices;
+}
+
+const STRING_VERT_COUNT = 150;
+
+function stringPrefab() {
   const line = bundle([
     ShapeStyle({
       strokeWeight: 1,
       stroke: "#fff",
     }),
-    Line({
-      start: Vector.create(0),
-      end: Vector.create(0),
+    Polygon({
+      vertices: sineVerts(
+        STRING_VERT_COUNT,
+        Vector.create(0),
+        Vector.create(0),
+        0,
+        0,
+      ),
+      closed: false,
     }),
     Position({ position: Vector.create(0) }),
     Label({
@@ -99,63 +140,148 @@ export default function clickNDragInput(parent: HTMLElement) {
     .event<"update", { deltaTime: number }>("update")
     .event("after-update")
     .event<"click", ClickEventPayload>("click")
+    .event<"animation:completed", AnimationData>("animation:completed")
     .build();
 
   engine.part(p5Part(parent, { size: [500, 500], background: "#000" }));
   engine.part(inspector());
+  engine.part(animation());
 
   engine.system(
     "target",
     engine.trigger.on("click"),
     (world, resources, state, emitter, payload) => {
+      const mousePos = Vector.create(payload.position);
+
       if (payload.type === "press") {
         // Really happy with this as convention for spawing prefabs
         // Where the function that creates the prefab is named as a
         // noun like 'xPrefab', and then you use the verb (currently
         // 'spit') to add it into the world
-        world.spit(targetPrefab(Vector.create(payload.position)));
-        world.spit(sourcePrefab(Vector.create(payload.position)));
-        world.spit(edgePrefab());
+        world.spit(targetPrefab(mousePos));
+        world.spit(sourcePrefab(mousePos));
+        world.spit(stringPrefab());
       }
 
       if (payload.type === "release") {
-        for (const [entityId] of world.query(["entity-id", targetTag])) {
-          world.removeEntity(entityId);
+        const target = world.query([Position, targetTag])[0];
+
+        if (!target) {
+          return;
         }
+
+        const [targetPos] = target;
+        world.spit(
+          animate(Polygon, {
+            from: {
+              vertices: sineVerts(
+                STRING_VERT_COUNT,
+                mousePos,
+                targetPos.componentData.position,
+                0,
+                0,
+              ),
+              closed: false,
+            },
+            to: {
+              vertices: sineVerts(
+                STRING_VERT_COUNT,
+                // Lerp is needed to prevent amp & freq from reducing. Because when start and end are the same amp & freq are 0
+                Vector.lerp(targetPos.componentData.position, mousePos, 0.001),
+                targetPos.componentData.position,
+                10,
+                100,
+              ),
+              closed: false,
+            },
+            persistent: false,
+            duration: 150,
+            easing: "easeInQuad",
+            target: "edge",
+            loop: false,
+          }),
+        );
+
+        // Attempt to fade out line before it bunches up
+        // world.spit(
+        //   animate(ShapeStyle, {
+        //     from: {
+        //       stroke: [0, 0, 100, 100], // need to make it so hex colors can be lerped and then remove this array color stuff
+        //     },
+        //     to: {
+        //       stroke: [0, 0, 100, 0],
+        //     },
+        //     duration: 200,
+        //     easing: "easeInQuad",
+        //     target: "edge",
+        //     loop: false,
+        //   }),
+        // );
 
         for (const [entityId] of world.query(["entity-id", sourceTag])) {
-          world.removeEntity(entityId);
-        }
-
-        for (const [entityId] of world.query(["entity-id", edgeTag])) {
           world.removeEntity(entityId);
         }
       }
     },
   );
 
-  engine.system("cursor", engine.trigger.on("update"), (world, resources) => {
-    const mousePosition = resources.get<MousePosition>("mouse-position");
+  engine.system(
+    "finished",
+    engine.trigger.on("animation:completed"),
+    (world, resources, state, emitter, payload) => {
+      if (payload.target === "edge") {
+        for (const [entityId] of world.query(["entity-id", edgeTag])) {
+          world.removeEntity(entityId);
+        }
 
-    for (const [sourcePos] of world.query([Position, sourceTag])) {
-      sourcePos.componentData.position = Vector.create(mousePosition);
-    }
+        for (const [entityId] of world.query(["entity-id", targetTag])) {
+          world.removeEntity(entityId);
+        }
+      }
+    },
+  );
 
-    const target = world.query([Position, targetTag])[0];
+  engine.system(
+    "position-source-marker",
+    engine.trigger.on("update"),
+    (world, resources) => {
+      const mousePosition = resources.get<MousePosition>("mouse-position");
 
-    if (!target) {
-      return;
-    }
+      for (const [sourcePos] of world.query([Position, sourceTag])) {
+        sourcePos.componentData.position = Vector.create(mousePosition);
+      }
+    },
+  );
 
-    const [targetPos] = target;
+  engine.system(
+    "position-edge",
+    engine.trigger.on("update"),
+    (world, resources) => {
+      const mousePosition = resources.get<MousePosition>("mouse-position");
 
-    for (const [edgeLine] of world.query([Line, edgeTag])) {
-      edgeLine.componentData.start = Vector.create(mousePosition);
-      edgeLine.componentData.end = Vector.create(
-        targetPos.componentData.position,
-      );
-    }
-  });
+      const source = world.query([Position, sourceTag])[0];
+      const target = world.query([Position, targetTag])[0];
+
+      if (!target || !source) {
+        return;
+      }
+
+      const [targetPos] = target;
+      const [sourcePos] = source;
+
+      if (sourcePos) {
+        for (const [edgeLine] of world.query([Polygon, edgeTag])) {
+          edgeLine.componentData.vertices = sineVerts(
+            STRING_VERT_COUNT,
+            Vector.create(mousePosition),
+            targetPos.componentData.position,
+            0,
+            0,
+          );
+        }
+      }
+    },
+  );
 
   return engine;
 }

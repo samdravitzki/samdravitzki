@@ -52,9 +52,9 @@ function animation() {
     "animation:completed": AnimationData;
   }> = ({ registerSystem, triggerBuilder }) => {
     registerSystem("animate", triggerBuilder.on("update"), (world) => {
-      const animations = world.query([Animation]);
+      const animations = world.query([Animation, "entity-id"]);
 
-      for (const [animation] of animations) {
+      for (const [animation, entityId] of animations) {
         const animationData = animation.componentData;
 
         animationData.elapsedTime = calculateElapsedTime(animationData);
@@ -97,10 +97,17 @@ function animation() {
          * the targe entity shouldn't need to have that component specified
          */
 
-        const [component] = world.query([
+        const targetEntity = world.query([
           animationData.Component,
           animationData.target,
         ])[0];
+
+        if (!targetEntity) {
+          world.removeEntity(entityId);
+          continue;
+        }
+
+        const [component] = targetEntity;
 
         if (isPlainRecord(keyframe.to)) {
           const keys = Object.keys(keyframe.to);

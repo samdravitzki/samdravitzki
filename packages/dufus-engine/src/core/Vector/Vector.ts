@@ -78,7 +78,15 @@ export default class Vector {
     return Math.sqrt(Math.pow(this.x, 2) + Math.pow(this.y, 2));
   }
 
+  normal(): Vector {
+    return Vector.create(-this.y, this.x);
+  }
+
   normalised(): Vector {
+    if (this.x === 0 && this.y === 0) {
+      return Vector.create(0);
+    }
+
     return new Vector(this.x / this.length(), this.y / this.length());
   }
 

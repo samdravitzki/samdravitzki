@@ -54,12 +54,12 @@ function drawText(
   p.text(text, 0, 0);
 }
 
-function drawPolygon(p: p5, vertices: Vector[]) {
+function drawPolygon(p: p5, vertices: Vector[], closed: boolean) {
   p.beginShape();
   for (const vertex of vertices) {
     p.vertex(vertex.x, vertex.y);
   }
-  p.endShape(p.CLOSE);
+  p.endShape(closed ? p.CLOSE : undefined);
 }
 
 function applyPrimitiveStyle(
@@ -236,7 +236,7 @@ function primitiveRendererSystem(world: World, resources: ResourcePool) {
         );
       }
 
-      drawPolygon(p, verts);
+      drawPolygon(p, verts, polygon.componentData.closed ?? true);
     }
 
     p.pop();

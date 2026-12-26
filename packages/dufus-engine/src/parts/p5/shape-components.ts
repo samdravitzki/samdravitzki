@@ -23,6 +23,7 @@ export type TypographyData = {
 
 export type PolygonData = {
   vertices: Vector[];
+  closed?: boolean;
 };
 
 export const Circle = component<CircleData>({ name: "circle" });

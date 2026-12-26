@@ -7,7 +7,6 @@ import {
   Label,
   Vector,
   tag,
-  Rotation,
   Scale,
 } from "@dravitzki/dufus-engine";
 import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
