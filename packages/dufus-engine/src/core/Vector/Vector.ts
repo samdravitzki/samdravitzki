@@ -113,6 +113,16 @@ export default class Vector {
   }
 
   /**
+   * Calculate the angle of a vector with respect to the x axis
+   *
+   * The angle is returned in radians
+   * @returns angle [0, 2ℼ]
+   */
+  angle(): number {
+    return (Math.atan2(this.y, this.x) + 2 * Math.PI) % (2 * Math.PI);
+  }
+
+  /**
    * Return a new vector that is a linear interpolation between two vectors
    * @param start The starting vector
    * @param end The ending vector

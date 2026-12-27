@@ -73,7 +73,7 @@ function sineVerts(
 
 const STRING_VERT_COUNT = 150;
 
-function stringPrefab() {
+function yarnPrefab() {
   const line = bundle([
     ShapeStyle({
       strokeWeight: 1,
@@ -134,6 +134,11 @@ function targetPrefab(pos: Vector) {
   return target;
 }
 
+type YarnInputPayload = {
+  angle: number;
+  distance: number;
+};
+
 export default function clickNDragInput(parent: HTMLElement) {
   const engine = dufus()
     .event("setup")
@@ -141,6 +146,10 @@ export default function clickNDragInput(parent: HTMLElement) {
     .event("after-update")
     .event<"click", ClickEventPayload>("click")
     .event<"animation:completed", AnimationData>("animation:completed")
+    .event<"yarn-input:active", YarnInputPayload>("yarn-input:active")
+    .event("yarn-input:init")
+    .event<"yarn-input:released", YarnInputPayload>("yarn-input:released")
+    .event("yarn-input:complete")
     .build();
 
   engine.part(p5Part(parent, { size: [500, 500], background: "#000" }));
@@ -160,7 +169,11 @@ export default function clickNDragInput(parent: HTMLElement) {
         // 'spit') to add it into the world
         world.spit(targetPrefab(mousePos));
         world.spit(sourcePrefab(mousePos));
-        world.spit(stringPrefab());
+        world.spit(yarnPrefab());
+
+        emitter.emit({
+          event: "yarn-input:init",
+        });
       }
 
       if (payload.type === "release") {
@@ -171,6 +184,20 @@ export default function clickNDragInput(parent: HTMLElement) {
         }
 
         const [targetPos] = target;
+
+        const inputVector = mousePos.minus(targetPos.componentData.position);
+
+        const distance = inputVector.length();
+        const angle = inputVector.angle();
+
+        emitter.emit({
+          event: "yarn-input:released",
+          payload: {
+            distance,
+            angle,
+          },
+        });
+
         world.spit(
           animate(Polygon, {
             from: {
@@ -187,9 +214,9 @@ export default function clickNDragInput(parent: HTMLElement) {
               vertices: sineVerts(
                 STRING_VERT_COUNT,
                 // Lerp is needed to prevent amp & freq from reducing. Because when start and end are the same amp & freq are 0
-                Vector.lerp(targetPos.componentData.position, mousePos, 0.001),
+                Vector.lerp(targetPos.componentData.position, mousePos, 0.1),
                 targetPos.componentData.position,
-                10,
+                Math.min(distance * 0.03, 10),
                 100,
               ),
               closed: false,
@@ -201,22 +228,6 @@ export default function clickNDragInput(parent: HTMLElement) {
             loop: false,
           }),
         );
-
-        // Attempt to fade out line before it bunches up
-        // world.spit(
-        //   animate(ShapeStyle, {
-        //     from: {
-        //       stroke: [0, 0, 100, 100], // need to make it so hex colors can be lerped and then remove this array color stuff
-        //     },
-        //     to: {
-        //       stroke: [0, 0, 100, 0],
-        //     },
-        //     duration: 200,
-        //     easing: "easeInQuad",
-        //     target: "edge",
-        //     loop: false,
-        //   }),
-        // );
 
         for (const [entityId] of world.query(["entity-id", sourceTag])) {
           world.removeEntity(entityId);
@@ -237,6 +248,10 @@ export default function clickNDragInput(parent: HTMLElement) {
         for (const [entityId] of world.query(["entity-id", targetTag])) {
           world.removeEntity(entityId);
         }
+
+        emitter.emit({
+          event: "yarn-input:complete",
+        });
       }
     },
   );
@@ -254,6 +269,37 @@ export default function clickNDragInput(parent: HTMLElement) {
   );
 
   engine.system(
+    "input-measurements",
+    engine.trigger.on("update"),
+    (world, resources, state, emitter) => {
+      const source = world.query([Position, sourceTag])[0];
+      const target = world.query([Position, targetTag])[0];
+
+      if (!target || !source) {
+        return;
+      }
+
+      const [targetPos] = target;
+      const [sourcePos] = source;
+
+      const inputVector = targetPos.componentData.position.minus(
+        sourcePos.componentData.position,
+      );
+
+      const distance = inputVector.length();
+      const angle = inputVector.angle();
+
+      emitter.emit({
+        event: "yarn-input:active",
+        payload: {
+          distance,
+          angle,
+        },
+      });
+    },
+  );
+
+  engine.system(
     "position-edge",
     engine.trigger.on("update"),
     (world, resources) => {
@@ -267,18 +313,15 @@ export default function clickNDragInput(parent: HTMLElement) {
       }
 
       const [targetPos] = target;
-      const [sourcePos] = source;
 
-      if (sourcePos) {
-        for (const [edgeLine] of world.query([Polygon, edgeTag])) {
-          edgeLine.componentData.vertices = sineVerts(
-            STRING_VERT_COUNT,
-            Vector.create(mousePosition),
-            targetPos.componentData.position,
-            0,
-            0,
-          );
-        }
+      for (const [edgeLine] of world.query([Polygon, edgeTag])) {
+        edgeLine.componentData.vertices = sineVerts(
+          STRING_VERT_COUNT,
+          Vector.create(mousePosition),
+          targetPos.componentData.position,
+          0,
+          0,
+        );
       }
     },
   );
