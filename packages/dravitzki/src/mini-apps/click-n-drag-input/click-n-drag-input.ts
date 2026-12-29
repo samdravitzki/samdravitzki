@@ -2,136 +2,40 @@ import {
   dufus,
   bundle,
   Position,
-  Label,
   Vector,
   tag,
+  Bounds,
 } from "@dravitzki/dufus-engine";
 import { inspector } from "@dravitzki/dufus-engine/parts/inspector";
 import {
-  Circle,
   ClickEventPayload,
-  MousePosition,
   p5Part,
   ShapeStyle,
-  Polygon,
+  Typography,
 } from "@dravitzki/dufus-engine/parts/p5";
 import {
-  animate,
   animation,
   AnimationData,
 } from "@dravitzki/dufus-engine/parts/animation";
-import range from "../../lib/range/range";
+import { yarnInputPart } from "./yarn-input/yarn-input";
 
-const targetTag = tag("target");
-const sourceTag = tag("source");
-const edgeTag = tag("edge");
+const yarnInputStateTextTag = tag("yarn-input-state-display");
 
-function sourcePrefab(pos: Vector) {
-  const point = bundle([
+function yarnInputStateTextPrefab(pos: Vector) {
+  return bundle([
+    yarnInputStateTextTag(),
+    Position({
+      position: pos,
+    }),
+    Typography({
+      text: "",
+      align: "left",
+      size: 16,
+    }),
     ShapeStyle({
       fill: "#fff",
     }),
-    Circle({
-      radius: 2,
-    }),
-    Position({
-      position: Vector.create(0, 0),
-    }),
-    sourceTag(),
   ]);
-
-  return point;
-}
-
-// Generate a series of verts between two points with sine transformation applied
-function sineVerts(
-  verts: number,
-  start: Vector,
-  end: Vector,
-  amplitude: number,
-  frequency: number,
-) {
-  const vertices = range(verts + 1).map((index) => {
-    const t = index / verts;
-
-    const vert = Vector.lerp(start, end, t);
-
-    if (index < verts + 1) {
-      let normal = start
-        .minus(end)
-        .normal()
-        .normalised()
-        .scale(Math.sin(t * frequency) * amplitude);
-
-      return vert.minus(normal);
-    }
-
-    return vert;
-  });
-  return vertices;
-}
-
-const STRING_VERT_COUNT = 150;
-
-function yarnPrefab() {
-  const line = bundle([
-    ShapeStyle({
-      strokeWeight: 1,
-      stroke: "#fff",
-    }),
-    Polygon({
-      vertices: sineVerts(
-        STRING_VERT_COUNT,
-        Vector.create(0),
-        Vector.create(0),
-        0,
-        0,
-      ),
-      closed: false,
-    }),
-    Position({ position: Vector.create(0) }),
-    Label({
-      text: "edge",
-    }),
-    edgeTag(),
-  ]);
-
-  return line;
-}
-
-function targetPrefab(pos: Vector) {
-  const target = bundle([
-    ShapeStyle({
-      stroke: "#fff",
-      strokeWeight: 1,
-    }),
-    Circle({
-      radius: 5,
-    }),
-    Position({
-      position: Vector.create(pos),
-    }),
-    Label({
-      text: "target",
-    }),
-    targetTag(),
-  ]);
-
-  const point = bundle([
-    ShapeStyle({
-      fill: "#fff",
-    }),
-    Circle({
-      radius: 2,
-    }),
-    Position({
-      position: Vector.create(0, 0),
-    }),
-  ]);
-
-  target.children = [point];
-
-  return target;
 }
 
 type YarnInputPayload = {
@@ -155,173 +59,59 @@ export default function clickNDragInput(parent: HTMLElement) {
   engine.part(p5Part(parent, { size: [500, 500], background: "#000" }));
   engine.part(inspector());
   engine.part(animation());
+  engine.part(yarnInputPart());
+
+  const angleTextTag = tag("angle-text");
+  const distanceTextTag = tag("distance-text");
 
   engine.system(
-    "target",
-    engine.trigger.on("click"),
-    (world, resources, state, emitter, payload) => {
-      const mousePos = Vector.create(payload.position);
-
-      if (payload.type === "press") {
-        // Really happy with this as convention for spawing prefabs
-        // Where the function that creates the prefab is named as a
-        // noun like 'xPrefab', and then you use the verb (currently
-        // 'spit') to add it into the world
-        world.spit(targetPrefab(mousePos));
-        world.spit(sourcePrefab(mousePos));
-        world.spit(yarnPrefab());
-
-        emitter.emit({
-          event: "yarn-input:init",
-        });
-      }
-
-      if (payload.type === "release") {
-        const target = world.query([Position, targetTag])[0];
-
-        if (!target) {
-          return;
-        }
-
-        const [targetPos] = target;
-
-        const inputVector = mousePos.minus(targetPos.componentData.position);
-
-        const distance = inputVector.length();
-        const angle = inputVector.angle();
-
-        emitter.emit({
-          event: "yarn-input:released",
-          payload: {
-            distance,
-            angle,
-          },
-        });
-
-        world.spit(
-          animate(Polygon, {
-            from: {
-              vertices: sineVerts(
-                STRING_VERT_COUNT,
-                mousePos,
-                targetPos.componentData.position,
-                0,
-                0,
-              ),
-              closed: false,
-            },
-            to: {
-              vertices: sineVerts(
-                STRING_VERT_COUNT,
-                // Lerp is needed to prevent amp & freq from reducing. Because when start and end are the same amp & freq are 0
-                Vector.lerp(targetPos.componentData.position, mousePos, 0.1),
-                targetPos.componentData.position,
-                Math.min(distance * 0.03, 10),
-                100,
-              ),
-              closed: false,
-            },
-            persistent: false,
-            duration: 150,
-            easing: "easeInQuad",
-            target: "edge",
-            loop: false,
-          }),
-        );
-
-        for (const [entityId] of world.query(["entity-id", sourceTag])) {
-          world.removeEntity(entityId);
-        }
-      }
-    },
-  );
-
-  engine.system(
-    "finished",
-    engine.trigger.on("animation:completed"),
-    (world, resources, state, emitter, payload) => {
-      if (payload.target === "edge") {
-        for (const [entityId] of world.query(["entity-id", edgeTag])) {
-          world.removeEntity(entityId);
-        }
-
-        for (const [entityId] of world.query(["entity-id", targetTag])) {
-          world.removeEntity(entityId);
-        }
-
-        emitter.emit({
-          event: "yarn-input:complete",
-        });
-      }
-    },
-  );
-
-  engine.system(
-    "position-source-marker",
-    engine.trigger.on("update"),
+    "display-gui-text",
+    engine.trigger.on("yarn-input:init"),
     (world, resources) => {
-      const mousePosition = resources.get<MousePosition>("mouse-position");
+      const canvasBounds = resources.get<Bounds>("canvas-bounds");
 
-      for (const [sourcePos] of world.query([Position, sourceTag])) {
-        sourcePos.componentData.position = Vector.create(mousePosition);
-      }
-    },
-  );
+      const topLeft = canvasBounds.top.left.plus(Vector.create(10, 24));
 
-  engine.system(
-    "input-measurements",
-    engine.trigger.on("update"),
-    (world, resources, state, emitter) => {
-      const source = world.query([Position, sourceTag])[0];
-      const target = world.query([Position, targetTag])[0];
+      const angleText = yarnInputStateTextPrefab(topLeft);
 
-      if (!target || !source) {
-        return;
-      }
+      // NOTE: Rather than directly manipulating components on a bundle should have a method for this (same with adding children)
+      angleText.components.push(angleTextTag());
 
-      const [targetPos] = target;
-      const [sourcePos] = source;
+      world.spit(angleText);
 
-      const inputVector = targetPos.componentData.position.minus(
-        sourcePos.componentData.position,
+      const distanceText = yarnInputStateTextPrefab(
+        topLeft.plus(Vector.create(0, 24)),
       );
 
-      const distance = inputVector.length();
-      const angle = inputVector.angle();
+      distanceText.components.push(distanceTextTag());
 
-      emitter.emit({
-        event: "yarn-input:active",
-        payload: {
-          distance,
-          angle,
-        },
-      });
+      world.spit(distanceText);
     },
   );
 
   engine.system(
-    "position-edge",
-    engine.trigger.on("update"),
-    (world, resources) => {
-      const mousePosition = resources.get<MousePosition>("mouse-position");
-
-      const source = world.query([Position, sourceTag])[0];
-      const target = world.query([Position, targetTag])[0];
-
-      if (!target || !source) {
-        return;
+    "update-gui-text",
+    engine.trigger.on("yarn-input:active"),
+    (world, resources, state, emitter, payload) => {
+      for (const [text] of world.query([Typography, angleTextTag])) {
+        text.componentData.text = `angle: ${Math.floor(payload.angle * (180 / Math.PI))}°`;
       }
 
-      const [targetPos] = target;
+      for (const [text] of world.query([Typography, distanceTextTag])) {
+        text.componentData.text = `disance: ${Math.floor(payload.distance)}px`;
+      }
+    },
+  );
 
-      for (const [edgeLine] of world.query([Polygon, edgeTag])) {
-        edgeLine.componentData.vertices = sineVerts(
-          STRING_VERT_COUNT,
-          Vector.create(mousePosition),
-          targetPos.componentData.position,
-          0,
-          0,
-        );
+  engine.system(
+    "remove-gui-text",
+    engine.trigger.on("yarn-input:complete"),
+    (world) => {
+      for (const [entityId] of world.query([
+        "entity-id",
+        yarnInputStateTextTag,
+      ])) {
+        world.removeEntity(entityId);
       }
     },
   );
